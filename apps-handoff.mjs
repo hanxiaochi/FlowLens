@@ -1,4 +1,4 @@
-import {discoveryFields} from './apps-model.mjs';
+import {discoveryFields, implementationFields} from './apps-model.mjs';
 import {requirementStatus, requirementStatusLabels, requirementTarget, scenarioRunStatus, scenarioStatusLabels, observationStatus, observationStatusLabels} from './apps-requirements.mjs';
 import {applicationScenarioStatus, applicationScenarioStatusLabels} from './apps-scenarios.mjs';
 
@@ -29,6 +29,9 @@ export function applicationHandoff(app, templates) {
   return {format: 'flowlens-discovery-handoff', version: 1, applicationId: app.id, applicationName: app.name,
     scope: '当前定义下的需求与证据索引。关联表示记录归属，业务含义、生产权限和部署结果仍需实际验收。',
     discovery, definitions, requirements, crossFormRuns,
+    workflow: forms.map(form => ({title: form.title, submitter: form.submitterRole, steps: form.workflow.map(step => ({label: step.label, role: step.role}))})),
+    transitions: app.relations.map(link => ({label: link.label, from: forms.find(form => form.id === link.from).title, to: forms.find(form => form.id === link.to).title})),
+    implementation: implementationFields.map(([key, label]) => ({key, label, value: app.implementation?.[key] ?? ''})),
     missingDiscovery: discovery.filter(item => !item.value.trim()).map(item => item.label),
     unlinkedTemplates: definitions.filter(item => !item.requirementIds.length).map(item => ({id: item.id, title: item.title})),
     followUps: requirements.flatMap(entry => entry.observations.filter(item => item.followUp.trim()).map(item => ({
@@ -51,11 +54,23 @@ export function handoffRequirementText(entry) {
     '关联跨表场景\n' + (chains.join('\n') || '尚无关联跨表场景')].join('\n\n');
 }
 
+export function businessProposalText(report) {
+  const lines = items => items.map(item => item.label + '\n' + (item.value.trim() || '待确认')).join('\n\n');
+  return [report.applicationName + ' · 业务方案与实施计划',
+    lines(report.discovery),
+    '拟采用的表式与办理职责\n' + report.workflow.map(form => form.title + '：' + form.submitter + '发起 → ' + form.steps.map(step => step.label + '（' + step.role + '）').join(' → ')).join('\n'),
+    '表单之间怎样流转\n' + (report.transitions.map(link => link.from + ' → ' + link.to + '（' + link.label + '）').join('\n') || '尚未配置跨表关系'),
+    '业务规则与确认情况\n' + (report.requirements.map(entry => entry.statement + '（' + requirementStatusLabels[entry.confirmation] + '）\n依据：' + entry.source).join('\n') || '待确认'),
+    '实施计划\n' + lines(report.implementation)
+  ].join('\n\n');
+}
+
 export function applicationHandoffText(report) {
   const definitions = report.definitions.map(item => `${item.title} · 版本 ${item.version}\n接口草案 ${item.files.api}\n数据库草案 ${item.files.sql}\n开发说明 ${item.files.brief}`);
   const followUps = report.followUps.map(item => `${item.statement}\n${item.at} · ${observationStatusLabels[item.status]}\n${item.text}`);
   const chains = report.crossFormRuns.map(run => `${run.at} · ${applicationScenarioStatusLabels[run.status]} · 关联 ${run.requirementIds.length} 条需求`);
   return [report.applicationName + ' · 开发交接索引', report.scope,
+    '业务方案与实施计划见交付包 business-plan.txt',
     '需求工作单\n' + report.discovery.map(item => item.label + '\n' + (item.value.trim() || '待补充')).join('\n\n'),
     '尚未关联需求的表式\n' + (report.unlinkedTemplates.map(item => item.title).join('\n') || '每份表式均有需求关联，具体字段与规则覆盖需逐项核对'),
     '需求与证据\n' + (report.requirements.map(handoffRequirementText).join('\n\n') || '尚无需求依据记录'),

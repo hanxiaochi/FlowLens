@@ -15,6 +15,25 @@ export const discoveryFields = [
   ['deployment', '设备、网络与维护条件']
 ];
 
+export const implementationFields = [
+  ['firstRelease', '首期交付范围'],
+  ['milestones', '阶段任务、负责人和完成时间'],
+  ['integrations', '对接系统、数据和依赖'],
+  ['pilot', '试点项目、参与人和观察期'],
+  ['acceptance', '验收指标、目标值和取数方法']
+];
+
+function validateImplementation(value) {
+  if (value === undefined) return;
+  const keys = implementationFields.map(([key]) => key);
+  if (!value || value.version !== 1 || Object.keys(value).some(key => key !== 'version' && !keys.includes(key))) {
+    throw Error('实施计划格式无效');
+  }
+  for (const [key, label] of implementationFields) {
+    if (typeof value[key] !== 'string' || value[key].length > 8000) throw Error(label + '需为不超过 8000 字符的文字');
+  }
+}
+
 export function validateDiscovery(value) {
   if (value === undefined) return;
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1) throw Error('需求工作单版本或格式无效');
@@ -133,6 +152,7 @@ export function validateApplications(workspace) {
   const appIds = new Set();
   for (const app of apps) {
     validateDiscovery(app.discovery);
+    validateImplementation(app.implementation);
     validateApplicationScenarios(app.scenarioRuns);
     validateRequirements(app.requirements);
     if (typeof app.id !== 'string' || app.id.length > 200 || !app.id || appIds.has(app.id) || !app.name?.trim() || app.name.length > 200 || !Array.isArray(app.templateIds) || !app.templateIds.length || new Set(app.templateIds).size !== app.templateIds.length) throw Error('应用定义无效');

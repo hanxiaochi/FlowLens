@@ -1,11 +1,11 @@
-import {applicationHandoff, applicationHandoffText, handoffRequirementText} from './apps-handoff.mjs';
+import {applicationHandoff, applicationHandoffText, businessProposalText, handoffRequirementText} from './apps-handoff.mjs';
 import {runApplicationScenario, applicationScenarioText, saveApplicationScenario, applicationScenarioStatus, applicationScenarioStatusLabels} from './apps-scenarios.mjs';
 import {scenarioSampleValues} from './forms-acceptance.mjs';
 import {renderDetailField} from './forms-detail-ui.js';
 import {applicationDelivery} from './apps-delivery.js';
 import {summarizeRecord} from './forms-model.mjs';
 import {saveRequirement, confirmRequirement, requirementDefinition, requirementStatus, requirementStatusLabels, requirementTarget, requirementsText, requirementDefinitionText, recordRequirementObservation, observationFields, observationStatus, observationStatusLabels, observationText, runRequirementScenario, scenarioRunStatus, scenarioStatusLabels, scenarioRunText} from './apps-requirements.mjs';
-import {createApplication, createProject, startProjectCase, validateRelation, applicationPackage, discoveryFields, discoveryText} from './apps-model.mjs';
+import {createApplication, createProject, startProjectCase, validateRelation, applicationPackage, discoveryFields, discoveryText, implementationFields} from './apps-model.mjs';
 
 const element = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -83,7 +83,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
   const controls = element('div', undefined, 'application-controls');
-  controls.append(button('开发交接', handoffView), button('需求工作单', editDiscovery));
+  controls.append(button('开发交接', handoffView), button('需求工作单', editDiscovery), button('业务方案与实施计划', editImplementation));
   controls.append(button('需求依据与确认', reviewRequirements));
   controls.append(button('运行跨表样例', applicationScenario), button('跨表场景历史', scenarioHistory));
   const projectChoice = choice([['', '请选择项目'], ...projects.map(item => [item.id, item.name])], projectId);
@@ -390,30 +390,49 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   }
 
   function editDiscovery() {
-    const dialog = modal('需求工作单');
-    dialog.append(element('p', '记录现场讨论。每份材料写明名称、版本和位置；尚不清楚的内容留空，导出时显示待确认。工作单随整个应用共享。拟确认人可填写称呼，业务确认结果将在后续规则追踪中记录。'));
+    editWorksheet('discovery', '需求工作单', discoveryFields, discoveryText, '记录现场讨论。每份材料写明名称、版本和位置。');
+  }
+
+  function editImplementation() {
+    editWorksheet('implementation', '业务方案与实施计划', implementationFields,
+      draft => businessProposalText(applicationHandoff(draft, templates)),
+      '结合需求工作单与已配置的表式拟定实施安排。下载内容包含业务现状、办理职责、规则确认情况及本次计划。');
+  }
+
+  function editWorksheet(keyName, title, fields, format, hint) {
+    const dialog = modal(title);
+    dialog.append(element('p', hint));
     const inputs = new Map();
-    for (const [key, label] of discoveryFields) {
+    for (const [key, label] of fields) {
       const input = element('textarea');
       input.rows = 3;
       input.maxLength = 8000;
-      input.value = app.discovery?.[key] ?? '';
+      input.value = app[keyName]?.[key] ?? '';
       input.placeholder = '待确认';
       inputs.set(key, input);
       dialog.append(field(label, input));
     }
     const draft = () => ({version: 1, ...Object.fromEntries([...inputs].map(([key, input]) => [key, input.value]))});
     protectDraft(dialog, [...inputs.values()]);
-    dialog.append(button('下载当前工作单', () => download('FlowLens-需求工作单.txt', discoveryText({...app, discovery: draft()}), 'text/plain;charset=utf-8')),
-      button('保存需求工作单', async () => {
+    const formatted = () => format({...app, [keyName]: draft()});
+    if (keyName === 'implementation') {
+      const preview = element('details');
+      const content = element('pre', formatted());
+      preview.append(element('summary', '预览业务方案'), content);
+      dialog.addEventListener('input', () => { if (preview.open) content.textContent = formatted(); });
+      preview.ontoggle = () => { if (preview.open) content.textContent = formatted(); };
+      dialog.append(preview);
+    }
+    dialog.append(button('下载' + title, () => download('FlowLens-' + title + '.txt', formatted(), 'text/plain;charset=utf-8')),
+      button('保存' + title, async () => {
         const value = draft();
         await mutate(next => {
           const target = next.applications.find(item => item.id === app.id);
           if (!target) throw Error('应用已不存在，请先下载当前工作单');
-          target.discovery = value;
+          target[keyName] = value;
         });
         dialog.close();
-        say('需求工作单已保存，可随应用工作包导出。');
+        say(title + '已保存，可随应用工作包导出。');
       }, 'primary'));
   }
 
