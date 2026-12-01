@@ -37,6 +37,14 @@ export function applicationDemo() {
   const templates = [instruction, reply, review];
   const app = createApplication('青禾 · 工程监理工作台', templates.map(item => item.id));
   app.id = 'demo-supervision';
+  app.implementation = {
+    version: 1,
+    firstRelease: '示例草案：先试办指令、整改回复和复查归档三份表。',
+    milestones: '启动前由专业监理核对三份表式。试办期间由施工单位提交回复、监理复查，结束时由资料员核对归档。具体日期待项目确认。',
+    integrations: '首轮拟用台账导出核对资料。是否需要与现有档案系统对接，待资料员确认。',
+    pilot: '虚构样例：选一个项目试办两周。实际项目、参与人员和起止日期待确认。',
+    acceptance: '按同类整改事项比较试点前后的闭环天数和资料退回次数。基线从既有台账抽取，目标值由业务负责人确认。'
+  };
   app.relations = [
     {id: 'instruction-reply', label: '发起整改回复', from: instruction.id, to: reply.id, mappings: ['instruction-no', 'issue'].map(id => ({from: id, to: id}))},
     {id: 'reply-recheck', label: '建立复查归档记录', from: reply.id, to: review.id, mappings: ['instruction-no', 'response', 'result'].map(id => ({from: id, to: id}))}
