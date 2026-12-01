@@ -421,9 +421,17 @@ export function openTeamStore(filename) {
       return {saved: true};
     });
   }
+  function publishedApplication(current, incoming) {
+    const previous = current.applications.find(item => item.id === incoming.id);
+    const app = retainApplicationScenarioHistory(previous, retainRequirementHistory(previous, incoming));
+    if (previous?.implementation && app.implementation === undefined) {
+      return {...app, implementation: previous.implementation};
+    }
+    return app;
+  }
   function applyDefinitions(current, incoming) {
     if (incoming.applications.length !== 1) fail(400, '每次发布一个应用的表式更新');
-    const app = retainApplicationScenarioHistory(current.applications.find(item => item.id === incoming.applications[0].id), retainRequirementHistory(current.applications.find(item => item.id === incoming.applications[0].id), incoming.applications[0]));
+    const app = publishedApplication(current, incoming.applications[0]);
     const index = current.applications.findIndex(item => item.id === app.id);
     if (index < 0) fail(404, '请先导入这个应用');
     if (current.applications[index].templateIds.some(id => !app.templateIds.includes(id))) fail(400, '表式更新需保留应用已有模板');
@@ -463,7 +471,7 @@ export function openTeamStore(filename) {
     })))];
   }
   function definitionPlan(user, current, incoming) {
-    incoming.applications = incoming.applications.map(app => retainApplicationScenarioHistory(current.applications.find(item => item.id === app.id), retainRequirementHistory(current.applications.find(item => item.id === app.id), app)));
+    incoming.applications = incoming.applications.map(app => publishedApplication(current, app));
     const previousReviews = new Map(current.applications.flatMap(app => (app.requirements ?? []).map(entry => [JSON.stringify([app.id, entry.id]), requirementStatus(app, current.templates, entry)])));
     const previousEvidence = new Map(requirementEvidenceStatuses(current).map(item =>
       [JSON.stringify([item.applicationId, item.requirementId, item.kind, item.recordId]), item.status]));

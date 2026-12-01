@@ -12,7 +12,7 @@ FlowLens helps business users, implementation consultants, and forward-deployed 
 
 Today you can try form workflows, interaction simulations, and exports of application definitions and API/SQL drafts. Imported Word forms need field and layout review. AI inputs require a configured model endpoint; the public demo uses built-in examples. Version 1.20 includes source references, open questions, and business confirmation records so developers can trace the reasoning behind each rule. See the [next-stage plan (Chinese)](docs/delivery-plan.md#discovery-next).
 
-**In development · Implementation planning.** Open 业务方案与实施计划 in the application workspace to edit scope, milestones and owners, integrations, pilot arrangements, and acceptance measures. Preview the proposal with its source worksheet, workflow roles, and requirement reviews. Download it directly or open `business-plan.txt` in the application ZIP. The supervision example contains a fictional pilot plan.
+**Public preview · Implementation planning.** Open 业务方案与实施计划 in the application workspace to edit scope, milestones and owners, integrations, pilot arrangements, and acceptance measures. Preview the proposal with its source worksheet, workflow roles, and requirement reviews. Download it directly or open `business-plan.txt` in the application ZIP. The supervision example contains a fictional pilot plan. [Preview notes](docs/implementation-planning-preview.md)
 
 ![Fictional inspection form under review](docs/images/forms-demo.png)
 

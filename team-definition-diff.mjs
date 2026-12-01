@@ -1,7 +1,8 @@
 import {observationText} from './apps-requirements.mjs';
-import {discoveryFields} from './apps-model.mjs';
+import {discoveryFields, implementationFields} from './apps-model.mjs';
 
 const labels = {
+  ...Object.fromEntries(implementationFields), implementation: '实施计划',
   ...Object.fromEntries(discoveryFields), discovery: '需求工作单',
   requirements: '需求依据', statement: '需求描述', origin: '记录来源', target: '关联对象', reviews: '确认历史',
   scenarioRuns: '跨表场景历史', runs: '样例场景历史', observations: '现场观察历史',
@@ -81,7 +82,7 @@ export function definitionDetails(previous, next, beforeTemplates, afterTemplate
     for (const key of Object.keys({...before, ...after})) {
       if (key === 'id' || (key === 'version' && path.length === 0) || same(before?.[key], after?.[key])) continue;
       const heading = [...path, labels[key] ?? key];
-      if (key === 'discovery') {
+      if (key === 'discovery' || key === 'implementation') {
         properties(before?.[key], after?.[key], heading);
       } else if (['fields', 'workflow', 'columns', 'requirements'].includes(key)) {
         const oldItems = before?.[key] ?? [], newItems = after?.[key] ?? [];

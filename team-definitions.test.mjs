@@ -49,6 +49,28 @@ test('discovery publication requires admin, shows readable changes and rejects s
   } finally { store.close(); await rm(directory, {recursive: true, force: true}); }
 });
 
+test('publication previews implementation edits and preserves them on legacy updates', async () => {
+  const {directory, store, admin, initial} = await setup();
+  try {
+    const incoming = structuredClone(initial);
+    const app = incoming.applications[0];
+    app.implementation.pilot = '先在示范项目观察两周';
+    const plan = store.previewDefinitions(admin, incoming);
+    assert.ok(plan.changes[0].details.some(item => item.path === '实施计划 / 试点项目、参与人和观察期' && item.after === app.implementation.pilot));
+    store.publishDefinitions(admin, incoming, optionsFor(plan));
+
+    const legacy = structuredClone(initial);
+    delete legacy.applications[0].implementation;
+    legacy.applications[0].name += ' · 更新表式';
+    const update = store.previewDefinitions(admin, legacy);
+    assert.ok(!update.changes[0].sections.includes('implementation'));
+    store.publishDefinitions(admin, legacy, optionsFor(update));
+    const saved = store.visibleWorkspace(admin).workspace.applications[0];
+    assert.equal(saved.name, legacy.applications[0].name);
+    assert.deepEqual(saved.implementation, app.implementation);
+  } finally { store.close(); await rm(directory, {recursive: true, force: true}); }
+});
+
 test('publication retains requirement history across legacy updates and rejects history replacement', async () => {
   const {directory, store, admin, initial} = await setup();
   try {
