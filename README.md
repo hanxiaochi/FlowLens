@@ -4,6 +4,8 @@
 
 **[直接打开在线 Demo →](https://hanxiaochi.github.io/FlowLens/)**
 
+[参加公开试用：三项整改只完成两项，你会怎么处理？](https://github.com/hanxiaochi/FlowLens/issues/1)
+
 不用安装，也不用填 API Key。先试一套虚构的工程监理应用，或切到交互实验室体验审批与 3D 部署。公开版关闭 AI 生成，填写内容保存在自己的浏览器里。[演示版说明](docs/public-demo.md)
 
 **带着客户的表格和想法，一起确认系统该怎么做。**

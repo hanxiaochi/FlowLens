@@ -82,6 +82,14 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   const hero = element('div', undefined, 'application-hero');
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
+  if (app.id === 'demo-supervision' && document.querySelector('meta[name="flowlens-demo"]')) {
+    const feedback = element('a', '说说你卡在哪一步');
+    feedback.href = 'https://github.com/hanxiaochi/FlowLens/issues/1';
+    feedback.target = '_blank';
+    feedback.rel = 'noopener noreferrer';
+    heading.append(element('p', '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？'),
+      button('留下待确认问题', () => editDiscovery('openQuestions')), document.createTextNode(' · '), feedback);
+  }
   const controls = element('div', undefined, 'application-controls');
   controls.append(button('开发交接', handoffView), button('需求工作单', editDiscovery), button('业务方案与实施计划', editImplementation));
   controls.append(button('需求依据与确认', reviewRequirements));
@@ -257,7 +265,8 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       }
       list.append(card);
     }
-    if (!app.requirements?.length) list.append(element('p', '还没有需求依据。先选一个字段或办理动作，写下客户的原话和材料出处。'));
+    if (!app.requirements?.length) list.append(element('p', '还没有需求依据。有出处的规则可以关联到字段或办理动作；还没谈定的问题可以先记在需求工作单里。'),
+      button('记下待确认问题', () => { list.close(); editDiscovery('openQuestions'); }));
 
     function recordObservation(entry) {
       const dialog = modal('记录现场观察');
@@ -389,8 +398,8 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     return view;
   }
 
-  function editDiscovery() {
-    editWorksheet('discovery', '需求工作单', discoveryFields, discoveryText, '记录现场讨论。每份材料写明名称、版本和位置。');
+  function editDiscovery(focusKey) {
+    editWorksheet('discovery', '需求工作单', discoveryFields, discoveryText, '记录现场讨论。每份材料写明名称、版本和位置。', focusKey);
   }
 
   function editImplementation() {
@@ -399,7 +408,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       '结合需求工作单与已配置的表式拟定实施安排。下载内容包含业务现状、办理职责、规则确认情况及本次计划。');
   }
 
-  function editWorksheet(keyName, title, fields, format, hint) {
+  function editWorksheet(keyName, title, fields, format, hint, focusKey) {
     const dialog = modal(title);
     dialog.append(element('p', hint));
     const inputs = new Map();
@@ -412,6 +421,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       inputs.set(key, input);
       dialog.append(field(label, input));
     }
+    inputs.get(focusKey)?.focus();
     const draft = () => ({version: 1, ...Object.fromEntries([...inputs].map(([key, input]) => [key, input.value]))});
     protectDraft(dialog, [...inputs.values()]);
     const formatted = () => format({...app, [keyName]: draft()});
