@@ -6,6 +6,8 @@
 
 [Try the public challenge and leave feedback: two of three corrective actions are complete. What happens next?](https://github.com/hanxiaochi/FlowLens/issues/1)
 
+In the live example, select 说说你卡在哪一步 to preview and send a private note without an account. GitHub remains available for public discussion.
+
 No installation or API key needed. Start with a fictional supervision application, or explore approvals and 3D deployment in the interaction lab. AI generation is disabled in the public demo; your edits stay in your browser. The demo interface is currently in Chinese.
 
 **Bring your customer's forms and ideas. Work out what the system should do together.**
