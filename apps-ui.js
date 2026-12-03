@@ -1,3 +1,4 @@
+import {openTrialFeedback} from './trial-feedback-ui.js';
 import {applicationHandoff, applicationHandoffText, businessProposalText, handoffRequirementText} from './apps-handoff.mjs';
 import {runApplicationScenario, applicationScenarioText, saveApplicationScenario, applicationScenarioStatus, applicationScenarioStatusLabels} from './apps-scenarios.mjs';
 import {scenarioSampleValues} from './forms-acceptance.mjs';
@@ -83,10 +84,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
   if (app.id === 'demo-supervision' && document.querySelector('meta[name="flowlens-demo"]')) {
-    const feedback = element('a', '说说你卡在哪一步');
-    feedback.href = 'https://github.com/hanxiaochi/FlowLens/issues/1';
-    feedback.target = '_blank';
-    feedback.rel = 'noopener noreferrer';
+    const feedback = button('说说你卡在哪一步', openTrialFeedback);
     heading.append(element('p', '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？'),
       button('留下待确认问题', () => editDiscovery('openQuestions')), document.createTextNode(' · '), feedback);
   }
