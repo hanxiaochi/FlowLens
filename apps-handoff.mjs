@@ -16,7 +16,7 @@ export function applicationHandoff(app, templates) {
       latestReview: review ? {reviewer: review.reviewer, at: review.at, evidence: review.evidence} : null,
       runs: (entry.runs ?? []).map(run => ({id: run.id, at: run.at, status: scenarioRunStatus(app, templates, entry, run)})),
       observations: (entry.observations ?? []).map(item => ({id: item.id, at: item.at, status: observationStatus(app, templates, entry, item),
-        observer: item.observer, environment: item.environment, expected: item.expected, actual: item.actual, followUp: item.followUp})),
+        recordedOutcome: item.outcome, observer: item.observer, environment: item.environment, expected: item.expected, actual: item.actual, followUp: item.followUp})),
       crossFormRuns: crossFormRuns.filter(run => run.requirementIds.includes(entry.id))};
   });
   const discovery = discoveryFields.map(([key, label]) => ({key, label, value: app.discovery?.[key] ?? ''}));
@@ -56,11 +56,26 @@ export function handoffRequirementText(entry) {
 
 export function businessProposalText(report) {
   const lines = items => items.map(item => item.label + '\n' + (item.value.trim() || '待确认')).join('\n\n');
+  const fieldEvidence = report.requirements.map(entry => {
+    const review = entry.latestReview;
+    const observations = entry.observations.map(item => [
+      item.at + ' · ' + item.observer + ' · ' + item.environment,
+      '当时结论：' + observationStatusLabels[item.recordedOutcome],
+      '当前适用情况：' + observationStatusLabels[item.status],
+      '预期：' + item.expected, '现场所见及证据位置：' + item.actual,
+      item.followUp && '当时记录的跟进事项：' + item.followUp
+    ].filter(Boolean).join('\n'));
+    return [entry.statement + '（' + requirementStatusLabels[entry.confirmation] + '）',
+      '对应位置：' + entry.targetLabel, '依据：' + entry.source,
+      review && '最近一次业务确认记录：' + review.reviewer + ' · ' + review.at + '\n' + review.evidence,
+      observations.join('\n\n') || '尚无现场观察。请经办人用一份脱敏单据走一遍，记录预期、实际结果和证据位置。'
+    ].filter(Boolean).join('\n');
+  });
   return [report.applicationName + ' · 业务方案与实施计划',
     lines(report.discovery),
     '拟采用的表式与办理职责\n' + report.workflow.map(form => form.title + '：' + form.submitter + '发起 → ' + form.steps.map(step => step.label + '（' + step.role + '）').join(' → ')).join('\n'),
     '表单之间怎样流转\n' + (report.transitions.map(link => link.from + ' → ' + link.to + '（' + link.label + '）').join('\n') || '尚未配置跨表关系'),
-    '业务规则与确认情况\n' + (report.requirements.map(entry => entry.statement + '（' + requirementStatusLabels[entry.confirmation] + '）\n依据：' + entry.source).join('\n') || '待确认'),
+    '业务规则与确认情况\n' + (fieldEvidence.join('\n\n') || '尚无需求依据记录，请先录入待核对的业务规则及其出处。'),
     '实施计划\n' + lines(report.implementation)
   ].join('\n\n');
 }

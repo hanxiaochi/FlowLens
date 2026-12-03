@@ -1,4 +1,4 @@
-import {applicationHandoff, applicationHandoffText} from './apps-handoff.mjs';
+import {applicationHandoff, applicationHandoffText, businessProposalText} from './apps-handoff.mjs';
 import {saveRequirement, confirmRequirement, requirementDefinition, runRequirementScenario, recordRequirementObservation} from './apps-requirements.mjs';
 import {runApplicationScenario, applicationScenarioText, saveApplicationScenario, applicationScenarioStatus, validateApplicationScenarios, retainApplicationScenarioHistory} from './apps-scenarios.mjs';
 import test from 'node:test';
@@ -239,6 +239,7 @@ test('cross-form history binds selected requirements and survives export with im
 test('handoff index preserves missing and stale evidence and exact developer contract paths', () => {
   const workspace = applicationDemo(), template = workspace.templates[0];
   const empty = applicationHandoff(workspace.applications[0], workspace.templates);
+  assert.match(businessProposalText(empty), /尚无需求依据记录/);
   assert.equal(empty.requirements.length, 0);
   assert.equal(empty.unlinkedTemplates.length, 3);
   assert.equal(empty.missingDiscovery.length, 9);
@@ -248,6 +249,8 @@ test('handoff index preserves missing and stale evidence and exact developer con
   const expectedDefinition = requirementDefinition(app, workspace.templates, id);
   app = confirmRequirement(app, workspace.templates, id, {reviewer: '虚构代表', evidence: '样例确认', expectedDefinition});
   app = runRequirementScenario(app, workspace.templates, id);
+  assert.match(businessProposalText(applicationHandoff(app, workspace.templates)), /尚无现场观察/);
+  app = recordRequirementObservation(app, workspace.templates, id, {observer: '现场经办人', environment: '演练环境', preconditions: '有指令', steps: '选项目', expected: '自动带入', actual: '项目名为空，见样单二', outcome: 'failed', followUp: '资料员核对映射', expectedDefinition});
   app = recordRequirementObservation(app, workspace.templates, id, {observer: '虚构观察人', environment: '本地样例', preconditions: '已打开应用', steps: '核对项目名', expected: '自动带入', actual: '需补现场截图', outcome: 'blocked', followUp: '业务代表补材料', expectedDefinition});
   workspace.applications[0] = app;
   app = saveApplicationScenario(app, workspace.templates, runApplicationScenario(workspace, app.id, [id]));
@@ -256,10 +259,10 @@ test('handoff index preserves missing and stale evidence and exact developer con
   assert.deepEqual(app, before);
   assert.equal(current.requirements[0].confirmation, 'confirmed');
   assert.equal(current.requirements[0].runs[0].status, 'passed');
-  assert.equal(current.requirements[0].observations[0].status, 'blocked');
+  assert.equal(current.requirements[0].observations[1].status, 'blocked');
   assert.equal(current.requirements[0].crossFormRuns[0].status, 'passed');
   assert.equal(current.unlinkedTemplates.length, 2);
-  assert.equal(current.followUps[0].text, '业务代表补材料');
+  assert.equal(current.followUps[1].text, '业务代表补材料');
   assert.equal(current.definitions[0].files.api, 'contracts/' + encodeURIComponent(template.id) + '-v1.openapi.json');
   const changed = saveRequirement(app, workspace.templates, {...app.requirements[0], source: '访谈第 2 页'});
   const stale = applicationHandoff(changed, workspace.templates);
@@ -267,7 +270,11 @@ test('handoff index preserves missing and stale evidence and exact developer con
   assert.equal(stale.requirements[0].runs[0].status, 'changed');
   assert.equal(stale.requirements[0].observations[0].status, 'changed');
   assert.equal(stale.crossFormRuns[0].status, 'changed');
-  assert.equal(stale.followUps.length, 1);
+  assert.equal(stale.followUps.length, 2);
+  const proposal = businessProposalText(stale);
+  for (const text of ['现场记录发现问题', '定义已变化，需复核观察', '现场记录待验证', '项目名为空，见样单二', '资料员核对映射', '虚构代表', '样例确认']) {
+    assert.ok(proposal.includes(text), text);
+  }
   assert.match(applicationHandoffText(stale), /需重新确认/);
   assert.match(applicationHandoffText(stale), /需重新运行/);
   assert.match(applicationHandoffText(stale), /访谈第 2 页/);

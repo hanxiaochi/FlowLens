@@ -1,0 +1,436 @@
+{
+  "format": "flowlens-forms",
+  "version": 3,
+  "applications": [
+    {
+      "id": "office-purchase",
+      "name": "办公采购 · 虚构试点",
+      "templateIds": [
+        "purchase-request",
+        "purchase-receipt"
+      ],
+      "relations": [
+        {
+          "id": "purchase-receiving",
+          "label": "登记到货",
+          "from": "purchase-request",
+          "to": "purchase-receipt",
+          "mappings": [
+            {
+              "from": "ref",
+              "to": "ref"
+            },
+            {
+              "from": "item",
+              "to": "item"
+            }
+          ]
+        }
+      ],
+      "bindings": [],
+      "discovery": {
+        "version": 1,
+        "problem": "收货时如何找到对应的已审核申请？",
+        "currentProcess": "样例假设：申请与收货分别登记，按编号人工配对。",
+        "baseline": "待抽取历史申请与验收记录。",
+        "outcome": "每份验收单可追溯到申请修订。",
+        "scope": "一份申请一次到货。",
+        "sources": "虚构访谈提纲，采购样例第 1 项。",
+        "owner": "拟请采购负责人核对。",
+        "openQuestions": "一份申请分批到货时，谁登记余量？",
+        "deployment": "待确认办公网访问范围。"
+      },
+      "implementation": {
+        "version": 1,
+        "firstRelease": "申请、预算审核、一次收货及验收。",
+        "milestones": "采购负责人核对规则后，由申请人和收货人各演练一次。日期待定。",
+        "integrations": "财务台账先人工对照；付款与库存接口另议。",
+        "pilot": "拟选一个部门；参与人、观察期与样本量待确认。",
+        "acceptance": "核对申请与验收的来源编号、未配对单量。基线与阈值待确认。"
+      },
+      "requirements": [
+        {
+          "id": "c4048316-8b2d-4165-b258-4f8bcdc5307a",
+          "statement": "收货验收单应携带来源申请编号。",
+          "source": "虚构访谈提纲，第 1 项",
+          "origin": "manual",
+          "target": {
+            "kind": "field",
+            "templateId": "purchase-receipt",
+            "id": "ref"
+          },
+          "reviews": []
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "purchase-request",
+      "title": "采购申请单",
+      "code": "PURCHASE-REQUEST",
+      "version": 1,
+      "source": "FlowLens 虚构采购样例",
+      "warnings": [],
+      "submitterRole": "申请人",
+      "fields": [
+        {
+          "id": "ref",
+          "label": "申请编号",
+          "type": "text",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "item",
+          "label": "申请物品",
+          "type": "text",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "budget",
+          "label": "预计金额",
+          "type": "number",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "opinion",
+          "label": "审核意见",
+          "type": "text",
+          "owner": "review",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        }
+      ],
+      "workflow": [
+        {
+          "id": "review",
+          "label": "预算审核",
+          "role": "预算负责人",
+          "kind": "review"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "purchase-request-table",
+          "type": "table",
+          "grid": [
+            1800,
+            6000
+          ],
+          "rows": [
+            [
+              {
+                "id": "ref-label",
+                "text": "申请编号",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ref-label-text",
+                    "type": "paragraph",
+                    "text": "申请编号"
+                  }
+                ]
+              },
+              {
+                "id": "ref",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ref-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "item-label",
+                "text": "申请物品",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "item-label-text",
+                    "type": "paragraph",
+                    "text": "申请物品"
+                  }
+                ]
+              },
+              {
+                "id": "item",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "item-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "budget-label",
+                "text": "预计金额",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "budget-label-text",
+                    "type": "paragraph",
+                    "text": "预计金额"
+                  }
+                ]
+              },
+              {
+                "id": "budget",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "budget-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "opinion-label",
+                "text": "审核意见",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "opinion-label-text",
+                    "type": "paragraph",
+                    "text": "审核意见"
+                  }
+                ]
+              },
+              {
+                "id": "opinion",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "opinion-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purchase-receipt",
+      "title": "收货验收单",
+      "code": "PURCHASE-RECEIPT",
+      "version": 1,
+      "source": "FlowLens 虚构采购样例",
+      "warnings": [],
+      "submitterRole": "收货人",
+      "fields": [
+        {
+          "id": "ref",
+          "label": "来源申请编号",
+          "type": "text",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "item",
+          "label": "到货物品",
+          "type": "text",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "count",
+          "label": "实收数量",
+          "type": "number",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "notes",
+          "label": "验收记录",
+          "type": "text",
+          "owner": "review",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        }
+      ],
+      "workflow": [
+        {
+          "id": "review",
+          "label": "验收核对",
+          "role": "验收人",
+          "kind": "review"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "purchase-receipt-table",
+          "type": "table",
+          "grid": [
+            1800,
+            6000
+          ],
+          "rows": [
+            [
+              {
+                "id": "ref-label",
+                "text": "来源申请编号",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ref-label-text",
+                    "type": "paragraph",
+                    "text": "来源申请编号"
+                  }
+                ]
+              },
+              {
+                "id": "ref",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ref-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "item-label",
+                "text": "到货物品",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "item-label-text",
+                    "type": "paragraph",
+                    "text": "到货物品"
+                  }
+                ]
+              },
+              {
+                "id": "item",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "item-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "count-label",
+                "text": "实收数量",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "count-label-text",
+                    "type": "paragraph",
+                    "text": "实收数量"
+                  }
+                ]
+              },
+              {
+                "id": "count",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "count-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "id": "notes-label",
+                "text": "验收记录",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "notes-label-text",
+                    "type": "paragraph",
+                    "text": "验收记录"
+                  }
+                ]
+              },
+              {
+                "id": "notes",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "notes-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "office-pilot",
+      "appId": "office-purchase",
+      "name": "行政部采购试办",
+      "contractor": ""
+    }
+  ],
+  "cases": []
+}
