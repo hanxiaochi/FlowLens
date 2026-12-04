@@ -31,6 +31,22 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  const delivery=el('article',undefined,'forms-center forms-delivery');delivery.hidden=true;root.append(top,notice,applicationHost,metrics,grid,delivery);
  actions.prepend(button('应用首页',()=>{if(busy||!clean())return;selected=null;view='forms';draw();onNavigate('forms');}));
  actions.prepend(button('体验多表应用样例',wrap(async()=>{if(!clean())return;const {applicationDemo}=await import('./apps-demo.mjs');const sample=applicationDemo();const existing=workspace.applications.find(a=>a.id===sample.applications[0].id);if(!existing)await commit(w=>{w.templates.push(...sample.templates);w.applications.push(...sample.applications);w.projects.push(...sample.projects);w.cases.unshift(...sample.cases);});appId=sample.applications[0].id;projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';kind='cases';selected=null;view='forms';draw();say('多表应用已就绪，先从项目台账打开监理指令单。');})));
+ const publicDemo = Boolean(document.querySelector('meta[name="flowlens-demo"]'));
+ async function openProcurement() {
+   if (!workspace.applications.some(app => app.id === 'office-purchase')) {
+     const response = await fetch(new URL('./docs/examples/office-procurement.json', import.meta.url));
+     if (!response.ok) throw Error('采购样例暂时无法读取，请稍后重试。');
+     const sample = upgradeWorkspace(await response.json());
+     await commit(w => {
+       for (const key of ['templates', 'applications', 'projects', 'cases']) w[key].push(...sample[key]);
+     });
+   }
+   appId = 'office-purchase';
+   projectId = workspace.projects.find(project => project.appId === appId)?.id ?? '';
+   kind = 'cases'; selected = null; inboxRole = ''; view = 'forms';
+   draw(); say('采购样例已打开。先发起采购申请，预算审核后从申请单登记到货。');
+ }
+ if (publicDemo) actions.prepend(button('体验办公采购', wrap(async () => { if (clean()) await openProcurement(); })));
  actions.append(button('下载未保存草稿',()=>download('FlowLens-未保存草稿.json',JSON.stringify({format:'flowlens-unsaved-draft',recordId:kind==='cases'?selected:null,values:kind==='cases'?values():{},workspace},null,2))),button('备份并重新读取',wrap(async()=>{download('FlowLens-读取前草稿.json',JSON.stringify({recordId:selected,values:kind==='cases'?values():{},workspace},null,2));workspace=await loadWorkspace();draw();say('已读取最新存档，原页面输入已下载到草稿文件。');})));
  const utilities=el('details',undefined,'forms-utilities');utilities.append(el('summary','备份与更多'));
  const extra=el('div',undefined,'forms-toolbar');
@@ -182,6 +198,9 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  });
  packInput.onchange=wrap(async()=>{if(!clean()){packInput.value='';return;}const file=packInput.files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('工作包不能超过 100 MB');const raw=validateWorkspace(JSON.parse(await file.text()));const next=upgradeWorkspace(raw);const d=modal('恢复业务工作包');d.append(el('p',`将载入 ${next.templates.length} 份模板、${next.cases.length} 份业务。${raw.version<3?'旧版工作包将升级为 v3；原字段按文本保留，不猜测类型，历史值与快照不改变。':''}替换前会自动下载当前工作包作为备份。`),button('备份当前并恢复',wrap(async()=>{download('FlowLens-恢复前备份.json',JSON.stringify(workspace));await commit(w=>{const revision=w.storageRevision;Object.assign(w,next,{storageRevision:revision});});appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';selected=null;view='forms';draw();d.close();say('工作包已恢复。');}),'primary'));packInput.value='';});
  try{workspace=await loadWorkspace();if(document.querySelector('meta[name="flowlens-demo"]')){if(!workspace.templates.length&&!workspace.cases.length){const {applicationDemo}=await import('./apps-demo.mjs');workspace=await saveWorkspace({...applicationDemo(),storageRevision:workspace.storageRevision??0});}kind='cases';selected=workspace.cases[0]?.id??null;role=workspace.cases[0]?.submitter??'填报人';}appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';if(appId)selected=null;ready=true;say('业务工作区已就绪。数据保存在当前浏览器，可导出工作包备份；Word 导入不调用模型。');}catch(e){say('本地存档读取失败，未覆盖原存档：'+e.message,true);importBtn.disabled=true;}
+ if (ready && publicDemo && new URL(location.href).searchParams.get('trial') === 'procurement') {
+   await wrap(openProcurement)();
+ }
  draw();
  return {context,canLeave:()=>!busy&&clean(),showView:next=>{if(!clean())return false;view=next;renderView();return true;}};
 }

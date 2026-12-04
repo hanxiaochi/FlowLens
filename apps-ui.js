@@ -83,9 +83,12 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   const hero = element('div', undefined, 'application-hero');
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
-  if (app.id === 'demo-supervision' && document.querySelector('meta[name="flowlens-demo"]')) {
+  if (['demo-supervision', 'office-purchase'].includes(app.id) && document.querySelector('meta[name="flowlens-demo"]')) {
     const feedback = button('说说你卡在哪一步', openTrialFeedback);
-    heading.append(element('p', '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？'),
+    const trialQuestion = app.id === 'office-purchase'
+      ? '试用题：申请 10 台设备，今天只到 6 台。谁登记余下的 4 台？当前样例按一次到货设计，请记下需要补充的规则。'
+      : '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？';
+    heading.append(element('p', trialQuestion),
       button('留下待确认问题', () => editDiscovery('openQuestions')), document.createTextNode(' · '), feedback);
   }
   const controls = element('div', undefined, 'application-controls');
