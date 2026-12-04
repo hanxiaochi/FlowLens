@@ -20,6 +20,8 @@ Today you can try form workflows, interaction simulations, and exports of applic
 
 **Try a second workflow.** [Open the procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement). This adds the example to your workspace on first use and reopens it on subsequent visits. A [downloadable workspace](docs/examples/office-procurement.json) is also available. Raise a request, review its budget, and start a receipt from the approved request. The example covers one delivery per request. Partial deliveries, payments and inventory are outside its scope.
 
+After importing Word files, use 填写区核对 in the template library to find forms with no detected inputs or fields that still have generated names. Check the original before assigning roles.
+
 ![Fictional inspection form under review](docs/images/forms-demo.png)
 
 [Share trial feedback](https://github.com/hanxiaochi/FlowLens/issues/new?template=trial-feedback.yml) · [Launch notes and English post](docs/launch-kit.md)
