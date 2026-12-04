@@ -63,10 +63,27 @@ export function parseWordXML(xml,{name='导入文档.docx',Parser=globalThis.DOM
   return {id:`${sourceId}-${i}`,version:1,code:g.code,title,source:name,blocks:g.blocks,fields:[],warnings:[...warnings],workflow:defaultWorkflow()};
  });
  for(const t of templates){
-  function infer(bs){for(const b of bs){if(b.type!=='table')continue;for(const row of b.rows){let previous='';for(const c of row){
-   if(!c.spacer&&!c.text.trim()&&!c.blocks.some(b=>b.type==='table'))t.fields.push({id:c.id,label:previous&&previous.length<25?`${previous.replace(/\s+/g,'')} · ${t.fields.length+1}`:`填写区 ${t.fields.length+1}`,owner:'draft',required:false});
-   if(c.text.trim())previous=c.text.trim();infer(c.blocks);
-  }}}}infer(t.blocks);
+  function isBlankInput(cell){
+   return cell && !cell.spacer && !cell.text.trim() && !cell.blocks.some(b=>b.type==='table');
+  }
+  function infer(bs){
+   for(const block of bs){
+    if(block.type!=='table')continue;
+    for(const row of block.rows){
+     for(const [index,cell] of row.entries()){
+      if(isBlankInput(cell)){
+       // A run of blanks may span several columns with different headings.
+       const left=row[index-1]?.text.trim();
+       const paired=left && left.length<25 && !isBlankInput(row[index+1]);
+       const number=t.fields.length+1;
+       t.fields.push({id:cell.id,label:paired?`${left.replace(/\s+/g,'')} · ${number}`:`填写区 ${number}`,owner:'draft',required:false});
+      }
+      infer(cell.blocks);
+     }
+    }
+   }
+  }
+  infer(t.blocks);
  }
  const cells=templates.reduce((n,t)=>n+formCells(t.blocks).length,0);
  return {templates,warnings,stats:{templates:templates.length,cells,tables:all(body,'tbl').length}};

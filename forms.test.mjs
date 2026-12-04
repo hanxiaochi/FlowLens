@@ -89,3 +89,10 @@ test('owned workspace validation preserves checks while default callers retain i
  assert.equal(legacy.applications, undefined);
  assert.deepEqual(upgradeWorkspace(legacy, {copy: false}), upgraded);
 });
+
+test('DOCX keeps adjacent measurement slots distinct from their preceding tolerance',()=>{
+ const cell=value=>'<w:tc><w:p><w:r><w:t>'+value+'</w:t></w:r></w:p></w:tc>';
+ const body='<w:tbl><w:tr>'+['±5','','','备注',''].map(cell).join('')+'</w:tr></w:tbl>';
+ const {templates}=parseWordXML('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>',{Parser:DOMParser});
+ assert.deepEqual(templates[0].fields.map(f=>f.label),['填写区 1','填写区 2','备注 · 3']);
+});
