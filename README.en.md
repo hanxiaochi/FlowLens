@@ -2,7 +2,9 @@
 
 [简体中文](README.md) · **English** · [v1.20.0 release](https://github.com/hanxiaochi/FlowLens/releases/tag/v1.20.0)
 
-**[Try the live demo →](https://hanxiaochi.github.io/FlowLens/)**
+**[Try the procurement review in English →](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en)**
+
+Ten devices were ordered and six arrived. Who follows up on the other four? Select **Review open questions**, add your rule under **Open questions**, and select **Save worksheet**. Reload and reopen the worksheet to check your note, or choose **Download worksheet** to take it to a colleague. The guided exercise has English controls. The rest of the workbench and the prefilled example notes are in Chinese. [Watch the narrated walkthrough](#watch-the-walkthrough).
 
 [Try the public challenge and leave feedback: two of three corrective actions are complete. What happens next?](https://github.com/hanxiaochi/FlowLens/issues/1)
 
