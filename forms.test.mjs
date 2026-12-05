@@ -96,3 +96,20 @@ test('DOCX keeps adjacent measurement slots distinct from their preceding tolera
  const {templates}=parseWordXML('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>',{Parser:DOMParser});
  assert.deepEqual(templates[0].fields.map(f=>f.label),['填写区 1','填写区 2','备注 · 3']);
 });
+import {tableCoordinates,headerNames} from './forms-field-names.mjs';
+test('header naming respects vertical and horizontal merges, scope, existing names and confirmations',()=>{
+ const cell=(id,text='',colspan=1,rowspan=1)=>({id,text,colspan,rowspan:rowspan});
+ const layout=tableCoordinates({rows:[
+  [cell('side','部位',1,3),cell('group','检测读数',2),cell('other','备注')],
+  [cell('a','甲'),cell('b','乙'),cell('c','备注')],
+  [cell('x'),cell('y'),cell('z')],
+  [cell('left'),cell('wide','',2),cell('remark')]
+ ]});
+ const fields=[['x','填写区 1'],['y','人工命名'],['z','填写区 3','confirmed'],['left','侧栏'],['wide','跨界'],['remark','填写区 6']]
+  .map(([id,label,confirmation])=>({id,label,confirmation}));
+ const limited=headerNames(layout,fields,1,2);
+ assert.deepEqual(limited.map(c=>[c.id,c.name,c.suggested]),[
+  ['x','甲 · 第3行第2列',true],['y','乙 · 第3行第3列',false],['z','备注 · 第3行第4列',false]]);
+ assert.ok(!headerNames(layout,fields,1,3).some(c=>c.id==='wide'));
+ assert.equal(headerNames(layout,fields,0,2).find(c=>c.id==='x').name,'检测读数 · 第3行第2列');
+});

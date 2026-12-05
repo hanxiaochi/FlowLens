@@ -1,3 +1,4 @@
+import {tableCoordinates,headerNames} from './forms-field-names.mjs';
 import {renderApplications} from './apps-ui.js';
 import {startProjectCase} from './apps-model.mjs';
 import {renderDetailField,detailColumnsEditor} from './forms-detail-ui.js';
@@ -96,6 +97,9 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
     if(kind==='templates'&&b.text.trim())p.append(button('＋ 填写区',()=>editField(b.id,b.text.slice(0,20)),'forms-map-paragraph'));
     addInput(p,b.id,t,record);parent.append(p);continue;
    }
+   if(kind==='templates'&&b.rows.length>1&&b.rows.some(row=>row.some(c=>t.fields.some(f=>f.id===c.id)))){
+    parent.append(button('按本表表头命名',event=>{event.stopPropagation();nameTableFields(b,t);}));
+   }
    const table=el('table',undefined,'forms-table');const colgroup=el('colgroup');const total=b.grid.reduce((a,v)=>a+Number(v),0);for(const width of b.grid){const col=el('col');if(total)col.style.width=`${Number(width)/total*100}%`;colgroup.append(col);}table.append(colgroup);const tbody=el('tbody');
    for(const row of b.rows){const tr=el('tr');for(const c of row){const td=el('td');td.colSpan=c.colspan;td.rowSpan=c.rowspan;td.dataset.cell=c.id;if(c.spacer){tr.append(td);continue;}
      // Paragraph controls are only offered at document level, not duplicated inside cells.
@@ -119,6 +123,51 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
   const paper=el('div',undefined,'forms-paper');renderBlocks(t.blocks,paper,t,kind==='cases'?item:null);center.append(paper);
  }
  function modal(title){const d=el('dialog',undefined,'forms-dialog');const head=el('div',undefined,'dialog-head');head.append(el('h2',title),button('关闭',()=>d.close()));d.append(head);document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();return d;}
+ function nameTableFields(table,t){
+  const layout=tableCoordinates(table);
+  const dialog=modal('按表头批量命名');
+  const rows=layout.map((row,i)=>[String(i),'第'+(i+1)+'行 · '+row.map(x=>x.cell.text.trim()).filter(Boolean).join(' / ').slice(0,70)]);
+  const header=select(rows.slice(0,-1),'0'),end=el('select');
+  const preview=el('div'),status=el('p');status.setAttribute('role','status');
+  dialog.append(label('选择表头行',header),label('应用到哪一行',end),
+   el('p','核对下方旧名和建议名。只有勾选的行会保存；跨越不同列标题的填写区请单独命名。'),preview,status);
+  const save=button('保存选中名称',wrap(async()=>{
+   const edits=[...preview.querySelectorAll('input[type=checkbox]:checked')].map(check=>{
+    const input=check.closest('label').nextElementSibling;
+    return {id:check.value,name:input.value.trim()};
+   });
+   if(!edits.length||edits.some(e=>!e.name||e.name.length>500)){status.textContent='请勾选填写区，名称应为 1 至 500 个字符。';return;}
+   await commit(w=>{
+    const target=w.templates.find(item=>item.id===t.id);
+    if(!target||target.version!==t.version)throw Error('模板已更新，请重新打开预览。');
+    const names=new Map(edits.map(e=>[e.id,e.name]));
+    let changed=false;
+    for(const field of target.fields)if(names.has(field.id)&&field.label!==names.get(field.id)){
+     field.label=names.get(field.id);field.confirmation='pending';changed=true;
+    }
+    if(changed)target.version++;
+   });
+   dialog.close();draw();say('已保存选中的字段名称。');
+  }),'primary');
+  function paint(){
+   preview.replaceChildren();status.textContent='';
+   const changes=headerNames(layout,t.fields,Number(header.value),Number(end.value));
+   for(const change of changes){
+    const check=el('input');check.type='checkbox';check.value=change.id;check.checked=change.suggested;
+    const name=el('input');name.value=change.name;name.maxLength=500;
+    name.setAttribute('aria-label','第'+change.row+'行第'+change.column+'列的新名称');
+    const entry=el('div');entry.append(label('第'+change.row+'行第'+change.column+'列 · 原名 '+change.before,check),name);
+    name.oninput=()=>{check.checked=true;};preview.append(entry);
+   }
+   save.disabled=!changes.length;
+   if(!changes.length)status.textContent='所选范围没有可按这行表头命名的填写区。';
+  }
+  function resetEnd(){
+   const first=Number(header.value)+1;end.replaceChildren(...rows.slice(first).map(([v,text])=>new Option(text,v)));
+   end.value=String(first);paint();
+  }
+  header.onchange=resetEnd;end.onchange=paint;dialog.append(save);resetEnd();
+ }
  function editField(id,suggestion){
   const t=template();if(kind!=='templates')return;const old=t.fields.find(f=>f.id===id);const d=modal('确认这个填写区');const name=el('input');name.value=old?.label??suggestion;name.maxLength=100;
   const type=select(Object.entries(FIELD_TYPES),old?.type??'text');const unit=el('input');unit.value=old?.unit??'';const options=el('input');options.value=old?.options?.join('，')??'';const min=el('input');min.type='number';min.value=old?.min??'';const max=el('input');max.type='number';max.value=old?.max??'';const evidence=el('textarea');evidence.value=old?.evidence??`${t.source} / ${id}`;const confirmed=el('input');confirmed.type='checkbox';confirmed.checked=old?.confirmation==='confirmed';
