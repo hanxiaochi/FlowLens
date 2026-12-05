@@ -80,6 +80,8 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     host.append(element('p', '把导入的表格组成应用，集中管理项目、待办和关联单据。可先点击“体验多表应用样例”。', 'application-hint'));
     return;
   }
+  const englishTrial = app.id === 'office-purchase' && document.querySelector('meta[name="flowlens-demo"]') &&
+    new URLSearchParams(location.search).get('lang') === 'en';
   const hero = element('div', undefined, 'application-hero');
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
@@ -88,7 +90,14 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     const trialQuestion = app.id === 'office-purchase'
       ? '试用题：申请 10 台设备，今天只到 6 台。谁登记余下的 4 台？当前样例按一次到货设计，请记下需要补充的规则。'
       : '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？';
-    heading.append(element('p', trialQuestion),
+    if (englishTrial) {
+      heading.lang = 'en';
+      heading.replaceChildren(element('h2', 'Procurement review'),
+        element('p', 'You ordered ten devices. Six arrive today. Who keeps track of the other four? The example covers one delivery. Capture the rule your team would need for a second delivery.'));
+      const guide = element('a', 'English walkthrough');
+      guide.href = 'https://github.com/hanxiaochi/FlowLens/blob/main/README.en.md#watch-the-walkthrough';
+      heading.append(button('Review open questions', () => editDiscovery('openQuestions')), document.createTextNode(' · '), guide);
+    } else heading.append(element('p', trialQuestion),
       button('留下待确认问题', () => editDiscovery('openQuestions')), document.createTextNode(' · '), feedback);
   }
   const controls = element('div', undefined, 'application-controls');
@@ -400,6 +409,16 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   }
 
   function editDiscovery(focusKey) {
+    if (englishTrial) {
+      const names = {problem:'Business problem',currentProcess:'Current process',baseline:'Baseline and evidence',
+        outcome:'Expected outcome',scope:'Scope',sources:'Source documents',owner:'Business reviewer',
+        openQuestions:'Open questions',deployment:'Devices, network and maintenance'};
+      const fields = discoveryFields.map(([key]) => [key,names[key]]);
+      editWorksheet('discovery', 'Discovery worksheet', fields,
+        draft => fields.map(([key,name]) => name + '\n' + (draft.discovery[key] || 'To review')).join('\n\n'),
+        'Add a question in your own words. The sample notes are in Chinese. Your changes stay in this browser.', focusKey, true);
+      return;
+    }
     editWorksheet('discovery', '需求工作单', discoveryFields, discoveryText, '记录现场讨论。每份材料写明名称、版本和位置。', focusKey);
   }
 
@@ -409,8 +428,9 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       '结合需求工作单与已配置的表式拟定实施安排。下载内容包含业务现状、办理职责、规则确认情况及本次计划。');
   }
 
-  function editWorksheet(keyName, title, fields, format, hint, focusKey) {
+  function editWorksheet(keyName, title, fields, format, hint, focusKey, english = false) {
     const dialog = modal(title);
+    if (english) {dialog.lang='en';dialog.querySelector('button').textContent='Close';}
     dialog.append(element('p', hint));
     const inputs = new Map();
     for (const [key, label] of fields) {
@@ -418,7 +438,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       input.rows = 3;
       input.maxLength = 8000;
       input.value = app[keyName]?.[key] ?? '';
-      input.placeholder = '待确认';
+      input.placeholder = english ? 'To review' : '待确认';
       inputs.set(key, input);
       dialog.append(field(label, input));
     }
@@ -434,8 +454,8 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       preview.ontoggle = () => { if (preview.open) content.textContent = formatted(); };
       dialog.append(preview);
     }
-    dialog.append(button('下载' + title, () => download('FlowLens-' + title + '.txt', formatted(), 'text/plain;charset=utf-8')),
-      button('保存' + title, async () => {
+    dialog.append(button(english ? 'Download worksheet' : '下载' + title, () => download('FlowLens-' + title + '.txt', formatted(), 'text/plain;charset=utf-8')),
+      button(english ? 'Save worksheet' : '保存' + title, async () => {
         const value = draft();
         await mutate(next => {
           const target = next.applications.find(item => item.id === app.id);
@@ -443,7 +463,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
           target[keyName] = value;
         });
         dialog.close();
-        say(title + '已保存，可随应用工作包导出。');
+        say(english ? 'Worksheet saved in this browser.' : title + '已保存，可随应用工作包导出。');
       }, 'primary'));
   }
 
