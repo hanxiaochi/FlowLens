@@ -1,4 +1,5 @@
 import {tableCoordinates,headerNames} from './forms-field-names.mjs';
+import {countTrial, trialConsent} from './trial-metrics.js';
 import {renderApplications} from './apps-ui.js';
 import {startProjectCase} from './apps-model.mjs';
 import {renderDetailField,detailColumnsEditor} from './forms-detail-ui.js';
@@ -32,7 +33,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  const metrics=el('div',undefined,'forms-metrics');const grid=el('div',undefined,'forms-workspace');const library=el('aside',undefined,'forms-library');const center=el('article',undefined,'forms-center');const inspector=el('aside',undefined,'forms-inspector');grid.append(library,center,inspector);
  const delivery=el('article',undefined,'forms-center forms-delivery');delivery.hidden=true;root.append(top,notice,applicationHost,metrics,grid,delivery);
  actions.prepend(button('应用首页',()=>{if(busy||!clean())return;selected=null;view='forms';draw();onNavigate('forms');}));
- actions.prepend(button('体验多表应用样例',wrap(async()=>{if(!clean())return;const {applicationDemo}=await import('./apps-demo.mjs');const sample=applicationDemo();const existing=workspace.applications.find(a=>a.id===sample.applications[0].id);if(!existing)await commit(w=>{w.templates.push(...sample.templates);w.applications.push(...sample.applications);w.projects.push(...sample.projects);w.cases.unshift(...sample.cases);});appId=sample.applications[0].id;projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';kind='cases';selected=null;view='forms';draw();say('多表应用已就绪，先从项目台账打开监理指令单。');})));
+ actions.prepend(button('体验多表应用样例',wrap(async()=>{if(!clean())return;const {applicationDemo}=await import('./apps-demo.mjs');const sample=applicationDemo();const existing=workspace.applications.find(a=>a.id===sample.applications[0].id);if(!existing)await commit(w=>{w.templates.push(...sample.templates);w.applications.push(...sample.applications);w.projects.push(...sample.projects);w.cases.unshift(...sample.cases);});appId=sample.applications[0].id;projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';kind='cases';selected=null;view='forms';draw();countTrial('supervision');say('多表应用已就绪，先从项目台账打开监理指令单。');})));
  const publicDemo = Boolean(document.querySelector('meta[name="flowlens-demo"]'));
  async function openProcurement() {
    if (!workspace.applications.some(app => app.id === 'office-purchase')) {
@@ -46,10 +47,20 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    appId = 'office-purchase';
    projectId = workspace.projects.find(project => project.appId === appId)?.id ?? '';
    kind = 'cases'; selected = null; inboxRole = ''; view = 'forms';
-   draw(); say('采购样例已打开。先发起采购申请，预算审核后从申请单登记到货。');
+   draw(); countTrial('procurement'); say('采购样例已打开。先发起采购申请，预算审核后从申请单登记到货。');
  }
  if (publicDemo) actions.prepend(button('体验办公采购', wrap(async () => { if (clean()) await openProcurement(); })));
  actions.append(button('下载未保存草稿',()=>download('FlowLens-未保存草稿.json',JSON.stringify({format:'flowlens-unsaved-draft',recordId:kind==='cases'?selected:null,values:kind==='cases'?values():{},workspace},null,2))),button('备份并重新读取',wrap(async()=>{download('FlowLens-读取前草稿.json',JSON.stringify({recordId:selected,values:kind==='cases'?values():{},workspace},null,2));workspace=await loadWorkspace();draw();say('已读取最新存档，原页面输入已下载到草稿文件。');})));
+ if(publicDemo){
+  const english=new URLSearchParams(location.search).get('lang')==='en';
+  top.classList.add('trial-intro');
+  intro.replaceChildren(el('h2',english?'Review a workflow before you build it':'把 Word 表变成能试办的流程'),
+   el('p',english?'Open a purchase request, capture an exception and download the worksheet. Your notes stay in this browser.':'先用采购或监理样例走一遍，再把没谈定的规则记进方案。也可以导入自己的 .docx，内容保存在浏览器。'));
+  const language=el('a',english?'中文工作台':'English trial');
+  language.href=english?'?trial=procurement':'?trial=procurement&lang=en';
+  language.onclick=event=>{if(busy||!clean())event.preventDefault();};
+  intro.append(language,trialConsent(english));
+ }
  const utilities=el('details',undefined,'forms-utilities');utilities.append(el('summary','备份与更多'));
  const extra=el('div',undefined,'forms-toolbar');
  for(const control of Array.from(actions.querySelectorAll('button')))if(['体验整改闭环样例','导出业务工作包','恢复工作包','下载未保存草稿','备份并重新读取'].includes(control.textContent))extra.append(control);
@@ -223,7 +234,9 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
   d.append(label('业务名称',title),label('所属项目 / 合同段',project),label('填报角色',submitter),label('关联已有业务（如原指令单）',related),el('p','创建后保存模板快照。请先确认字段和流程；模板默认节点只是推演起点。'),button('创建并填写',wrap(async()=>{if(!title.value.trim()||!submitter.value.trim())throw Error('业务名称和填报角色不能为空');let r;if(appId){const app=workspace.applications.find(a=>a.id===appId);const source=workspace.cases.find(c=>c.id===related.value);const relation=app.relations.find(link=>link.from===source?.template.id&&link.to===t.id);const result=startProjectCase(workspace,{appId,projectId,templateId:t.id,sourceId:source?.id,relationId:relation?.id,role:submitter.value.trim()});r=result.record;if(!result.existing){r.title=title.value;await commit(w=>w.cases.unshift(r));}}else{r=createCase(t,{title:title.value,project:project.value,role:submitter.value.trim(),relatedId:related.value||null});await commit(w=>w.cases.unshift(r));}kind='cases';selected=r.id;role=r.submitter;d.close();draw();say('业务已创建。填写后保存草稿，或提交给下一位办理人。');}),'primary'));
  }
  function values(){const result={};for(const input of center.querySelectorAll('[data-field]'))if(!input.readOnly&&!input.disabled)result[input.dataset.field]=input.value;return result;}
- async function act(type,note){const r=selectedItem();const next=applyOperation(r,{type,role,values:values(),note});for(const f of r.template.fields.filter(f=>f.type==='reference'))if(next.values[f.id]&&!workspace.cases.some(c=>c.id===next.values[f.id]))throw Error('关联业务不存在');await commit(w=>{w.cases[w.cases.findIndex(c=>c.id===r.id)]=next;});draw();say(type==='save'?'表单草稿已保存。':(type==='return'||next.step<r.step)?'已退回配置的办理阶段；原审批意见和历史快照保留。':next.status==='complete'?'业务已归档，可打印或导出。':'同一份表单已交给下一位办理人。');}
+ async function act(type,note){const r=selectedItem();const next=applyOperation(r,{type,role,values:values(),note});for(const f of r.template.fields.filter(f=>f.type==='reference'))if(next.values[f.id]&&!workspace.cases.some(c=>c.id===next.values[f.id]))throw Error('关联业务不存在');await commit(w=>{w.cases[w.cases.findIndex(c=>c.id===r.id)]=next;});if(type==='submit')countTrial('submit');
+  if(next.status==='complete')countTrial('complete');
+  draw();say(type==='save'?'表单草稿已保存。':(type==='return'||next.step<r.step)?'已退回配置的办理阶段；原审批意见和历史快照保留。':next.status==='complete'?'业务已归档，可打印或导出。':'同一份表单已交给下一位办理人。');}
  function renderInspector(){
   inspector.replaceChildren();const item=selectedItem(),t=template();if(!item){inspector.append(el('h3','一份表，贯穿全过程'),el('p','01 导入与核对\n02 确认填写区\n03 配置办理人\n04 填写与流转\n05 追溯与归档'),el('p','本地推演，角色切换不是登录认证。正式签署需要打印后手签或接入电子签章。','forms-boundary'));return;}
   inspector.append(el('span','THE SAME DOCUMENT','eyebrow'),el('h3',kind==='templates'?'先确认，再运行':'办理这份业务'));
@@ -257,7 +270,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    const unnamed=parsed.templates.reduce((count,t)=>count+t.fields.filter(hasDefaultLabel).length,0);
    reports.push(`${file.name}：${parsed.stats.templates} 份模板 / ${parsed.stats.tables} 个表格；${empty} 份未识别出填写区，${unnamed} 个填写区使用默认名称`);}catch(e){reports.push(`${file.name}：未导入，${e.message}`);}}
   if(!imported.length){say(reports.join('；')||'未找到可导入的模板',true);upload.value='';return;}
-  await commit(w=>{w.templates.push(...imported);if(appId){const app=w.applications.find(a=>a.id===appId);app.templateIds.push(...imported.map(t=>t.id));}});kind='templates';templateReview='all';query='';selected=imported[0].id;draw();say(reports.join('；')+'。请核对模板结构，确认填写区与流程。');upload.value='';
+  await commit(w=>{w.templates.push(...imported);if(appId){const app=w.applications.find(a=>a.id===appId);app.templateIds.push(...imported.map(t=>t.id));}});kind='templates';templateReview='all';query='';selected=imported[0].id;countTrial('import');draw();say(reports.join('；')+'。请核对模板结构，确认填写区与流程。');upload.value='';
  });
  packInput.onchange=wrap(async()=>{if(!clean()){packInput.value='';return;}const file=packInput.files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('工作包不能超过 100 MB');const raw=validateWorkspace(JSON.parse(await file.text()));const next=upgradeWorkspace(raw);const d=modal('恢复业务工作包');d.append(el('p',`将载入 ${next.templates.length} 份模板、${next.cases.length} 份业务。${raw.version<3?'旧版工作包将升级为 v3；原字段按文本保留，不猜测类型，历史值与快照不改变。':''}替换前会自动下载当前工作包作为备份。`),button('备份当前并恢复',wrap(async()=>{download('FlowLens-恢复前备份.json',JSON.stringify(workspace));await commit(w=>{const revision=w.storageRevision;Object.assign(w,next,{storageRevision:revision});});appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';selected=null;view='forms';draw();d.close();say('工作包已恢复。');}),'primary'));packInput.value='';});
  try{workspace=await loadWorkspace();if(document.querySelector('meta[name="flowlens-demo"]')){if(!workspace.templates.length&&!workspace.cases.length){const {applicationDemo}=await import('./apps-demo.mjs');workspace=await saveWorkspace({...applicationDemo(),storageRevision:workspace.storageRevision??0});}kind='cases';selected=workspace.cases[0]?.id??null;role=workspace.cases[0]?.submitter??'填报人';}appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';if(appId)selected=null;ready=true;say('业务工作区已就绪。数据保存在当前浏览器，可导出工作包备份；Word 导入不调用模型。');}catch(e){say('本地存档读取失败，未覆盖原存档：'+e.message,true);importBtn.disabled=true;}

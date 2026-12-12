@@ -1,3 +1,4 @@
+import {countTrial} from './trial-metrics.js';
 import {openTrialFeedback} from './trial-feedback-ui.js';
 import {applicationHandoff, applicationHandoffText, businessProposalText, handoffRequirementText} from './apps-handoff.mjs';
 import {runApplicationScenario, applicationScenarioText, saveApplicationScenario, applicationScenarioStatus, applicationScenarioStatusLabels} from './apps-scenarios.mjs';
@@ -463,6 +464,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
           target[keyName] = value;
         });
         dialog.close();
+        if(keyName==='discovery')countTrial('worksheet');
         say(english ? 'Worksheet saved in this browser.' : title + '已保存，可随应用工作包导出。');
       }, 'primary'));
   }
