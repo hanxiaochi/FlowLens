@@ -1,3 +1,5 @@
+import {importSelection} from './forms-import.mjs';
+import {showImportPreview} from './forms-picker.js';
 import {transferPanel} from './apps-links-ui.js';
 import {openMeeting} from './forms-review-ui.js';
 import {tableCoordinates,headerNames,suggestDetailRange} from './forms-field-names.mjs';
@@ -76,6 +78,8 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  function wrap(fn){return async()=>{if(!ready||busy)return;try{busy=true;root.inert=true;await fn();}catch(e){say(e.message,true);}finally{busy=false;root.inert=false;}};}
  function openItem(nextKind,id){kind=nextKind;selected=id;view='forms';const record=nextKind==='cases'?workspace.cases.find(c=>c.id===id):null;if(record)role=record.status==='active'?record.template.workflow[record.step].role:record.submitter;draw();center.scrollIntoView({behavior:'smooth',block:'start'});}
  function draw(){
+  // Remember the active app in this tab only. Never send this key to the trial service.
+  if(ready)try{sessionStorage.setItem('flowlens.activeApp',appId);}catch{}
   renderApplications(applicationHost,{workspace,appId,projectId,role:inboxRole,
    guard:()=>!busy&&clean(),say,download,
    onSelect:(nextApp,nextProject)=>{appId=nextApp;projectId=nextProject||workspace.projects.find(p=>p.appId===appId)?.id||'';selected=null;view='forms';draw();},
@@ -277,11 +281,35 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    const unnamed=parsed.templates.reduce((count,t)=>count+t.fields.filter(hasDefaultLabel).length,0);
    reports.push(`${file.name}：${parsed.stats.templates} 份模板 / ${parsed.stats.tables} 个表格；${empty} 份未识别出填写区，${unnamed} 个填写区使用默认名称`);}catch(e){reports.push(`${file.name}：未导入，${e.message}`);}}
   if(!imported.length){say(reports.join('；')||'未找到可导入的模板',true);upload.value='';return;}
-  await commit(w=>{w.templates.push(...imported);if(appId){const app=w.applications.find(a=>a.id===appId);app.templateIds.push(...imported.map(t=>t.id));}});kind='templates';templateReview='all';query='';selected=imported[0].id;countTrial('import');draw();say(reports.join('；')+'。请核对模板结构，确认填写区与流程。');upload.value='';
+  upload.value='';
+  const previous=appId;
+  say('已读取 '+imported.length+' 张表，请选择导入位置和要保存的模板。');
+  showImportPreview({templates:imported,reports,app:workspace.applications.find(a=>a.id===previous),
+    applications:workspace.applications,modal,cancel:()=>say('已取消，本次读取的模板没有写入工作区。'),
+    save:async(ids,options)=>{
+      let result;
+      await commit(w=>{result=importSelection(w,imported,ids,{...options,appId:previous});});
+      appId=result.appId;projectId=result.projectId??(appId?projectId:'');
+      kind='templates';templateReview='all';query='';inboxRole='';view='forms';
+      selected=options.destination==='new'&&result.count>1?null:result.first;
+      countTrial('import');draw();
+      say('已保存 '+result.count+' 张表。'+(selected?'请核对模板结构、填写区和流程。':'点击「跨表评审」核对各张表的先后顺序。'));
+    }
+  });
  });
  packInput.onchange=wrap(async()=>{if(!clean()){packInput.value='';return;}const file=packInput.files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('工作包不能超过 100 MB');const raw=validateWorkspace(JSON.parse(await file.text()));const next=upgradeWorkspace(raw);const d=modal('恢复业务工作包');d.append(el('p',`将载入 ${next.templates.length} 份模板、${next.cases.length} 份业务。${raw.version<3?'旧版工作包将升级为 v3；原字段按文本保留，不猜测类型，历史值与快照不改变。':''}替换前会自动下载当前工作包作为备份。`),button('备份当前并恢复',wrap(async()=>{download('FlowLens-恢复前备份.json',JSON.stringify(workspace));await commit(w=>{const revision=w.storageRevision;delete w.meetingNotes;Object.assign(w,next,{storageRevision:revision});});appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';selected=null;view='forms';draw();d.close();say('工作包已恢复。');}),'primary'));packInput.value='';});
  try{workspace=await loadWorkspace();if(document.querySelector('meta[name="flowlens-demo"]')){if(!workspace.templates.length&&!workspace.cases.length){const {applicationDemo}=await import('./apps-demo.mjs');workspace=await saveWorkspace({...applicationDemo(),storageRevision:workspace.storageRevision??0});}kind='cases';selected=workspace.cases[0]?.id??null;role=workspace.cases[0]?.submitter??'填报人';}appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';if(appId)selected=null;ready=true;say('业务工作区已就绪。数据保存在当前浏览器，可导出工作包备份；Word 导入不调用模型。');}catch(e){say('本地存档读取失败，未覆盖原存档：'+e.message,true);importBtn.disabled=true;}
- if (ready && publicDemo && new URL(location.href).searchParams.get('trial') === 'procurement') {
+ let restored=false;
+ if(ready&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
+   try{
+     const last=sessionStorage.getItem('flowlens.activeApp');
+     if(last!==null&&(last===''||workspace.applications.some(a=>a.id===last))){
+       appId=last;projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';
+       selected=null;kind=appId?'cases':'templates';restored=true;
+     }
+   }catch{}
+ }
+ if (ready && !restored && publicDemo && new URL(location.href).searchParams.get('trial') === 'procurement') {
    await wrap(openProcurement)();
  }
  draw();
