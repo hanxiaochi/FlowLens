@@ -230,5 +230,6 @@ try{
   status.textContent='';home();
 }catch{
   nav.querySelector('button').disabled=true;
-  status.textContent='Cannot open the local workspace. Check storage access and reload.';
+  status.textContent='Cannot open the local workspace. Check your connection and storage access. ';
+  status.append(button('Reload',()=>location.reload()));
 }
