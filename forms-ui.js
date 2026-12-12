@@ -1,3 +1,4 @@
+import {transferPanel} from './apps-links-ui.js';
 import {openMeeting} from './forms-review-ui.js';
 import {tableCoordinates,headerNames,suggestDetailRange} from './forms-field-names.mjs';
 import {countTrial, trialConsent} from './trial-metrics.js';
@@ -258,7 +259,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    const ab=button('＋ 添加照片 / 签署件',()=>attach.click());ab.disabled=!allowed;inspector.append(ab,attach);
    for(const a of item.attachments)inspector.append(button(`↧ ${a.name}`,()=>{const bytes=Uint8Array.from(atob(a.data.split(',')[1]),c=>c.charCodeAt(0));download(a.name,bytes,'application/octet-stream');},'forms-attachment'));
    if(t.decisionRules?.length){inspector.append(el('h4','条件退回规则'));for(const rule of t.decisionRules){const field=t.fields.find(f=>f.id===rule.fieldId);inspector.append(el('p',`${field?.label}为“${rule.equals}”时，继续操作会退回${rule.returnTo==='draft'?'填报':t.workflow.find(s=>s.id===rule.returnTo)?.label}。`));}}
-   if(item.provenance?.length){const sources=el('details');sources.append(el('summary','查看自动带入的来源'));for(const entry of item.provenance){const f=t.fields.find(f=>f.id===entry.fieldId);sources.append(el('p',`${f?.label??entry.fieldId} ← ${entry.source==='project'?'项目资料':'上游单据修订 '+entry.sourceRevision}\n带入时值 ${entry.value}`));}inspector.append(sources);}
+   if(item.provenance?.length)inspector.append(transferPanel(item,workspace.cases,el));
    const related=[...workspace.cases.filter(c=>c.id===item.relatedId||c.relatedId===item.id)];if(related.length){inspector.append(el('h4','关联业务'));for(const c of related)inspector.append(button(c.title,()=>{if(busy||!clean())return;selected=c.id;draw();}));}
    inspector.append(button('下载打印版 HTML',()=>{if(busy||!clean())return;download(`${item.template.code||'业务表单'}-打印版.html`,printableForm(item),'text/html;charset=utf-8');say('打印版已下载。用普通浏览器打开，可从浏览器菜单打印或保存 PDF；请核对分页。');}));
   }

@@ -1,3 +1,4 @@
+import {openLinkReview} from './apps-links-ui.js';
 import {countTrial} from './trial-metrics.js';
 import {openTrialFeedback} from './trial-feedback-ui.js';
 import {applicationHandoff, applicationHandoffText, businessProposalText, handoffRequirementText} from './apps-handoff.mjs';
@@ -102,6 +103,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
       button('留下待确认问题', () => editDiscovery('openQuestions')), document.createTextNode(' · '), feedback);
   }
   const controls = element('div', undefined, 'application-controls');
+  controls.append(button('跨表评审',()=>openLinkReview({app,templates,modal,element,choice,button,field,mutate,download,say})));
   controls.append(button('开发交接', handoffView), button('需求工作单', editDiscovery), button('业务方案与实施计划', editImplementation));
   controls.append(button('需求依据与确认', reviewRequirements));
   controls.append(button('运行跨表样例', applicationScenario), button('跨表场景历史', scenarioHistory));

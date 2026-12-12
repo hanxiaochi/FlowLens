@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><script>
 if(new URLSearchParams(location.search).get('lang')==='en'){
-  for(const file of ["trial-en.js","trial-metrics.js","trial-feedback-ui.js","forms-review-ui.js","forms-review.mjs","forms-model.mjs","forms-store.mjs","forms-field-names.mjs","forms-docx.mjs","forms-rules.mjs","forms-schema.mjs","apps-model.mjs","apps-requirements.mjs","apps-scenarios.mjs","forms-acceptance.mjs","forms-vendor/fflate.js"]){
+  for(const file of ["apps-links.mjs","apps-links-ui.js","trial-en.js","trial-metrics.js","trial-feedback-ui.js","forms-review-ui.js","forms-review.mjs","forms-model.mjs","forms-store.mjs","forms-field-names.mjs","forms-docx.mjs","forms-rules.mjs","forms-schema.mjs","apps-model.mjs","apps-requirements.mjs","apps-scenarios.mjs","forms-acceptance.mjs","forms-vendor/fflate.js"]){
     const hint=document.createElement('link');hint.rel='modulepreload';hint.href='./'+file;document.head.append(hint);
   }
 }

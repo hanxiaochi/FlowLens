@@ -63,3 +63,28 @@ dialog.meeting-dialog{width:min(94vw,760px);max-width:94vw;max-height:88vh;overf
 .meeting-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.7;background:#f1f6f1;color:#1e4236;padding:18px;border-radius:14px}
 .meeting-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between}
 .meeting-dialog textarea{display:block;width:100%;min-height:130px;box-sizing:border-box}
+
+dialog.links-dialog{width:min(94vw,800px);max-width:94vw;max-height:90vh;overflow:auto;overflow-wrap:anywhere}
+.links-dialog .links-direction{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.links-dialog select,.links-dialog textarea{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.links-dialog .links-evidence{background:linear-gradient(108deg,#ede7fc,#e2f3e9);border-radius:18px;padding:18px;color:#382756}
+.links-dialog .links-panel h3{font-size:17px;margin:22px 0 10px}
+.links-dialog .links-fields{max-height:280px;overflow:auto}
+.links-dialog .links-fields>div{padding:10px;border-bottom:1px solid #e7e3ed}
+.links-dialog .links-fields p,.links-dialog .links-evidence p{margin:4px 0;font-size:13px}
+.links-dialog .links-panel label:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px;margin:8px 0}
+.links-dialog .links-panel input[type=checkbox]{width:18px;height:18px;accent-color:#7044af;flex:none}
+.links-dialog li{margin:8px 0;line-height:1.6}
+.links-dialog [role=status]{color:#982f29}
+@media(max-width:640px){.links-dialog .links-direction{grid-template-columns:1fr;gap:2px}.links-dialog .links-direction button{justify-self:start}}
+
+.transfer-panel{margin:16px 0;padding:14px 16px;background:#edf5ef;color:#224e3c;border-radius:14px;overflow-wrap:anywhere;font-size:14px}
+.transfer-panel summary{cursor:pointer;font-weight:600}
+.transfer-panel>div{border-top:1px solid #d1e3d8;padding:10px 0}
+.transfer-panel p{margin:5px 0;white-space:pre-wrap}
+.links-dialog .links-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.links-dialog .links-title h2,.links-dialog .links-title button{margin:0}
+.links-dialog .links-alert{background:#fff0d6;border-left:4px solid #d38427;padding:12px 14px;border-radius:5px 14px 14px 5px;color:#704010;font-weight:600;line-height:1.6}
+.links-dialog .links-direction label{margin:8px 0}
+.links-dialog .links-direction{margin-bottom:10px}
+@media(max-width:640px){dialog.links-dialog{padding:16px}.links-dialog .links-direction label{margin:4px 0}.links-dialog .links-evidence{padding:12px}}

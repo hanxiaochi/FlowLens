@@ -1,3 +1,4 @@
+import {transferPanel} from './apps-links-ui.js';
 import {openMeeting} from './forms-review-ui.js';
 import {countTrial,trialConsent} from './trial-metrics.js';
 import {openTrialFeedback} from './trial-feedback-ui.js';
@@ -9,6 +10,7 @@ import {tableCoordinates,headerNames} from './forms-field-names.mjs';
 import {unzipSync} from './forms-vendor/fflate.js';
 
 const names = new Map(Object.entries({
+  项目名称:'Project name',施工单位:'Contractor',项目资料:'Project details',
   采购申请单:'Purchase request',收货验收单:'Delivery receipt',申请人:'Requester',预算负责人:'Budget owner',
   收货人:'Receiver',验收人:'Inspector',申请编号:'Request ID',申请物品:'Items requested',预计金额:'Estimated cost',
   审核意见:'Budget decision',来源申请编号:'Request ID',到货物品:'Items received',实收数量:'Quantity received',
@@ -144,6 +146,7 @@ function edit(r){
     controls.set(f.id,n);
   }
   box.append(table(r.template.blocks,controls));
+  if(r.provenance?.length)box.append(transferPanel(r,workspace.cases,node,en,true));
   const [wrap,note]=input('Comment (required to return)');
   async function act(type){
     const values={};
