@@ -27,3 +27,9 @@ That requirement still needs a stakeholder decision. The exercise does not imple
 ## Run a review meeting
 
 Open a request or an imported form and select **Workflow review**. Compare each role with its required fields and return path. If approval can proceed without a comment, ask the reviewer what evidence they need. Record a decision, owner and follow-up date. **Save meeting notes** stores the notes locally for that template. **Download review** includes your current notes in a text file. A version change prompts a recheck. Notes do not change the workflow or constitute sign-off. Full workspace backups include meeting notes, so check them before sharing.
+
+## Trace a copied value
+
+On the receipt, expand **Where did these values come from?**. Check the request revision, request ID and original item description. Change the description to “6 tablets” and save the draft. Reopen the panel to compare the saved wording with the original value. Unsaved edits are excluded.
+
+The [Chinese studio](cross-form-review.md) also lets you review relationships between templates. A matching name can suggest a connection, but an attachment reference alone does not establish an approval order. Field transfers require an explicit choice. Download the review before saving if you need the discussion notes.

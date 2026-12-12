@@ -53,4 +53,4 @@ npm ci
 npm start
 ```
 
-[Documentation](docs/README.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md) · [Give feedback](https://github.com/hanxiaochi/FlowLens/issues)
+[Trace a copied value](docs/workflow-exercise.md#trace-a-copied-value) · [Documentation](docs/README.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md) · [Give feedback](https://github.com/hanxiaochi/FlowLens/issues)

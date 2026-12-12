@@ -1,6 +1,8 @@
 // Explicit URL-to-source mapping. The studio and public demo share these modules.
 // Server-side code, credentials and tests must never be published as browser assets.
 export const browserAssets = new Map([
+  ['apps-links.mjs', 'src/apps-links.mjs'],
+  ['apps-links-ui.js', 'src/apps-links-ui.js'],
   ['apps-delivery.js', 'src/apps-delivery.js'],
   ['apps-demo.mjs', 'src/apps-demo.mjs'],
   ['apps-handoff.mjs', 'src/apps-handoff.mjs'],

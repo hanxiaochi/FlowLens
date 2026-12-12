@@ -5,6 +5,7 @@
 | 我想做什么 | 从这里开始 |
 | --- | --- |
 | 把 Word 表格变成一张可以试办的单据 | [导入、字段、流程与评审](forms-guide.md) |
+| 核对单据的先后顺序和重复填写 | [跨表评审与来源追溯](cross-form-review.md) |
 | 带着问题访谈业务负责人 | [需求调研工作单](fde-discovery-worksheet.md) · [采购练习（英文）](workflow-exercise.md) |
 | 把讨论结果整理成方案 | [业务方案与实施计划](implementation-planning-preview.md) |
 | 用自然语言或截图探索原型 | [交互实验室与 AI 设置](studio.md) · [English](studio.en.md) |
