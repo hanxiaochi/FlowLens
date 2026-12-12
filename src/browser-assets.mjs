@@ -17,6 +17,8 @@ export const browserAssets = new Map([
   ['forms-detail-ui.js', 'src/forms-detail-ui.js'],
   ['forms-docx.mjs', 'src/forms-docx.mjs'],
   ['forms-field-names.mjs', 'src/forms-field-names.mjs'],
+  ['forms-import.mjs', 'src/forms-import.mjs'],
+  ['forms-picker.js', 'src/forms-picker.js'],
   ['forms-model.mjs', 'src/forms-model.mjs'],
   ['forms-print.mjs', 'src/forms-print.mjs'],
   ['forms-review-ui.js', 'src/forms-review-ui.js'],

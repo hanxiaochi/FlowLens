@@ -1,3 +1,4 @@
+import {templatePicker} from './forms-picker.js';
 import {openLinkReview} from './apps-links-ui.js';
 import {countTrial} from './trial-metrics.js';
 import {openTrialFeedback} from './trial-feedback-ui.js';
@@ -64,15 +65,9 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     const dialog = modal('把一套表组织成应用');
     const name = element('input');
     dialog.append(field('应用名称', name));
-    const selected = [];
-    const list = element('div', undefined, 'application-template-picker');
-    for (const template of workspace.templates) {
-      const check = element('input'); check.type = 'checkbox';
-      selected.push({template, check});
-      list.append(field(template.title, check));
-    }
-    dialog.append(element('p', '先导入 Word，再选择这个应用要使用的模板。'), list, button('创建应用并配置项目', async () => {
-      const created = createApplication(name.value, selected.filter(item => item.check.checked).map(item => item.template.id));
+    const picker = templatePicker(workspace.templates);
+    dialog.append(element('p', '选择要共用的现有模板。修改模板会影响引用它的应用。'), picker.host, button('创建应用并配置项目', async () => {
+      const created = createApplication(name.value, [...picker.selected]);
       await mutate(next => next.applications.push(created));
       dialog.close(); onSelect(created.id, '');
     }, 'primary'));

@@ -33,3 +33,9 @@ Open a request or an imported form and select **Workflow review**. Compare each 
 On the receipt, expand **Where did these values come from?**. Check the request revision, request ID and original item description. Change the description to “6 tablets” and save the draft. Reopen the panel to compare the saved wording with the original value. Unsaved edits are excluded.
 
 The [Chinese studio](cross-form-review.md) also lets you review relationships between templates. A matching name can suggest a connection, but an attachment reference alone does not establish an approval order. Field transfers require an explicit choice. Download the review before saving if you need the discussion notes.
+
+## Select a subset of a large Word pack
+
+The Chinese studio previews templates before saving. Choose **新建应用与项目** to create a separate application and pilot project. Filter by filename or enter comma-separated form codes. Expand **关联线索** to select a suggested pair, then use **只看已选** to check everything selected across filters. Closing the preview discards the import. Saving the templates does not create a dependency between them.
+
+Applications share browser storage. A full workspace backup includes other applications. Review the export before sharing.
