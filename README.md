@@ -4,6 +4,12 @@
 
 **[直接打开在线 Demo →](https://hanxiaochi.github.io/FlowLens/)**
 
+十台设备只到了六台，剩下四台谁跟进？打开「体验办公采购」，从申请走到验收，把没谈定的规则写进需求工作单。[英文采购练习](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en)
+
+**[看 33 秒中文讲解](https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4)** · 用英文试用页演示一张虚构的 Word 来料验收表如何填报、退回、复测和归档。
+
+[![来料验收表的合并表头和八个填写区](docs/preview-zh.jpg)](https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4)
+
 [参加公开试用：三项整改只完成两项，你会怎么处理？](https://github.com/hanxiaochi/FlowLens/issues/1)
 
 在线样例里点“说说你卡在哪一步”，预览后即可发送，无需账号。维护者私下查看留言；公开讨论仍可使用 GitHub。

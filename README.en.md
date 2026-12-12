@@ -4,15 +4,21 @@
 
 **[Try the procurement review in English →](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en)**
 
-Ten devices were ordered and six arrived. Who follows up on the other four? Select **Review open questions**, add your rule under **Open questions**, and select **Save worksheet**. Reload and reopen the worksheet to check your note, or choose **Download worksheet** to take it to a colleague. The guided exercise has English controls. The rest of the workbench and the prefilled example notes are in Chinese. [Watch the narrated walkthrough](#watch-the-walkthrough).
+Ten ordered, six delivered. Who tracks the other four? Choose **Start purchase request → Fill example → Submit**. Approve the budget, record the delivery and see where the current rule breaks. [Follow the interview exercise](docs/workflow-exercise.md).
+
+**[Watch the 33-second Word inspection demo](https://hanxiaochi.github.io/FlowLens/inspection-en.mp4)** · English narration and captions
+
+[![Word inspection with merged headings and eight editable fields](docs/preview-en.jpg)](https://hanxiaochi.github.io/FlowLens/inspection-en.mp4)
+
+You can also import a .docx with blank table cells, edit suggested field names and run one review step. Your documents stay in the browser. The English trial covers procurement, Word review and discovery notes. The broader design and deployment studio uses Chinese.
 
 [Try the public challenge and leave feedback: two of three corrective actions are complete. What happens next?](https://github.com/hanxiaochi/FlowLens/issues/1)
 
-In the live example, select 说说你卡在哪一步 to preview and send a private note without an account. GitHub remains available for public discussion.
+In the English trial, select **Give feedback** to preview and send a private note without an account. GitHub remains available for public discussion.
 
 Optional usage counts are off by default. If you opt in, the service groups fixed action names by UTC day. No form data or persistent visitor ID is included. Uncheck to stop or reload to reset.
 
-No installation or API key needed. Start with a fictional supervision application, or explore approvals and 3D deployment in the interaction lab. AI generation is disabled in the public demo; your edits stay in your browser. The demo interface is currently in Chinese.
+No installation or API key needed. Start with a fictional supervision application, or explore approvals and 3D deployment in the interaction lab. AI generation is disabled in the public demo; your edits stay in your browser.
 
 **Bring your customer's forms and ideas. Work out what the system should do together.**
 
@@ -22,7 +28,7 @@ Today you can try form workflows, interaction simulations, and exports of applic
 
 **Public preview · Implementation planning.** Open 业务方案与实施计划 in the application workspace to edit scope, milestones and owners, integrations, pilot arrangements, and acceptance measures. Preview the proposal with its source worksheet, workflow roles, and requirement reviews. For each requirement, the proposal shows what the observer expected, what happened, the evidence location and any follow-up. If the definition changes, the original finding stays visible alongside a review notice. Download it directly or open `business-plan.txt` in the application ZIP. The supervision example contains a fictional pilot plan. [Preview notes](docs/implementation-planning-preview.md)
 
-**Try a second workflow.** [Open the procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement). This adds the example to your workspace on first use and reopens it on subsequent visits. A [downloadable workspace](docs/examples/office-procurement.json) is also available. Raise a request, review its budget, and start a receipt from the approved request. The example covers one delivery per request. Partial deliveries, payments and inventory are outside its scope.
+**Try a second workflow.** [Open the procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en). This adds the example to your workspace on first use and reopens it on subsequent visits. A [downloadable workspace](docs/examples/office-procurement.json) is also available. Raise a request, review its budget, and start a receipt from the approved request. The example covers one delivery per request. Partial deliveries, payments and inventory are outside its scope.
 
 After importing Word files, use 填写区核对 in the template library to find forms with no detected inputs or fields that still have generated names. Consecutive blank cells stay separate and should be named from their actual column headings. Check the original before assigning roles. In a template, select 按本表表头命名, choose the header and last row, review or edit the suggested names, then save the checked fields.
 
