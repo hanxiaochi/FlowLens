@@ -10,6 +10,10 @@ Ten ordered, six delivered. Who tracks the other four? Choose **Start purchase r
 
 [![Word inspection with merged headings and eight editable fields](docs/preview-en.jpg)](https://hanxiaochi.github.io/FlowLens/inspection-en.mp4)
 
+### Run a review meeting
+
+Open a request or an imported form and select **Workflow review**. Compare each role with its required fields and return path. If approval can proceed without a comment, ask the reviewer what evidence they need. Record a decision, owner and follow-up date. **Save meeting notes** stores the notes locally for that template. **Download review** includes your current notes in a text file. A version change prompts a recheck. Notes do not change the workflow or constitute sign-off. Full workspace backups include meeting notes, so check them before sharing.
+
 You can also import a .docx with blank table cells, edit suggested field names and run one review step. Your documents stay in the browser. The English trial covers procurement, Word review and discovery notes. The broader design and deployment studio uses Chinese.
 
 [Try the public challenge and leave feedback: two of three corrective actions are complete. What happens next?](https://github.com/hanxiaochi/FlowLens/issues/1)

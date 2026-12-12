@@ -113,3 +113,42 @@ test('header naming respects vertical and horizontal merges, scope, existing nam
  assert.ok(!headerNames(layout,fields,1,3).some(c=>c.id==='wide'));
  assert.equal(headerNames(layout,fields,0,2).find(c=>c.id==='x').name,'检测读数 · 第3行第2列');
 });
+import {suggestDetailRange} from './forms-field-names.mjs';
+import {reviewBrief,storeMeeting} from './forms-review.mjs';
+
+test('suggest detail rows under grouped headings and stop before a merged footer',()=>{
+ const cell=(id,text='',colspan=1,rowspan=1)=>({id,text,colspan,rowspan});
+ const layout=tableCoordinates({rows:[
+  [cell('heading','封面',4)],
+  [cell('side','编号',1,3),cell('readings','读数',2),cell('decision','结果')],
+  [cell('a'),cell('b'),cell('c')],[cell('d'),cell('e'),cell('f')],
+  [cell('footer','签署'),cell('x','',2),cell('y')]
+ ]});
+ const fields='abcdefxy'.split('').map((id,i)=>({id,label:'填写区 '+i,owner:'draft'}));
+ fields[0].confirmation='confirmed';fields[1].label='已改名';fields[2].type='number';fields[3].evidence='人工说明';
+ assert.deepEqual(suggestDetailRange(layout,fields),{header:1,last:3,count:2});
+ assert.deepEqual(headerNames(layout,fields,1,3).filter(c=>c.suggested).map(c=>c.id),['e','f']);
+ assert.equal(suggestDetailRange(layout.slice(0,3),fields),null);
+});
+test('review prompts separate same-role risk, conditional returns, comments and receipt',()=>{
+ const [t]=parse();
+ t.submitterRole=t.workflow[0].role;
+ const brief=reviewBrief(t);
+ assert.match(brief.text,/同一个人/);assert.match(brief.text,/不留意见/);assert.match(brief.text,/缺件/);
+ t.fields[0].owner='review';t.fields[0].required=true;
+ t.decisionRules=[{stageId:'review',fieldId:t.fields[0].id,equals:'拒绝',returnTo:'draft'}];
+ const revised=reviewBrief(t);
+ assert.match(revised.text,/拒绝 → 填报/);assert.doesNotMatch(revised.text,/仅配置了手动退回|不留意见/);
+ assert.match(reviewBrief(t,true).text,/Conditional return/);
+});
+test('meeting notes belong to a version and never become part of a record snapshot',()=>{
+ const t=parse()[0],w={...emptyWorkspace(),templates:[t],cases:[createCase(t)]};
+ storeMeeting(w,t,'仅供评审');
+ assert.equal(validateWorkspace(w).meetingNotes[0].text,'仅供评审');
+ assert.ok(!JSON.stringify(w.cases).includes('仅供评审'));
+ assert.throws(()=>storeMeeting(w,{...t,version:2},'wrong'),/版本/);
+ assert.throws(()=>storeMeeting(w,t,'x'.repeat(12001)),/超长/);
+ assert.throws(()=>validateWorkspace({...w,meetingNotes:[{templateId:'unknown',text:'a',version:1}]}),/关联/);
+ assert.throws(()=>validateWorkspace({...w,meetingNotes:[...w.meetingNotes,...w.meetingNotes]}),/无效/);
+ assert.equal(upgradeWorkspace(emptyWorkspace()).meetingNotes,undefined);
+});

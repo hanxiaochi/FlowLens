@@ -1,4 +1,5 @@
-import {tableCoordinates,headerNames} from './forms-field-names.mjs';
+import {openMeeting} from './forms-review-ui.js';
+import {tableCoordinates,headerNames,suggestDetailRange} from './forms-field-names.mjs';
 import {countTrial, trialConsent} from './trial-metrics.js';
 import {renderApplications} from './apps-ui.js';
 import {startProjectCase} from './apps-model.mjs';
@@ -137,6 +138,8 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  function nameTableFields(table,t){
   const layout=tableCoordinates(table);
   const dialog=modal('按表头批量命名');
+  const range=suggestDetailRange(layout,t.fields);
+  if(range)dialog.append(el('p','建议用第'+(range.header+1)+'行作表头，核对第'+(range.header+2)+'–'+(range.last+1)+'行。可调整范围，保存前请逐项检查。'));
   const rows=layout.map((row,i)=>[String(i),'第'+(i+1)+'行 · '+row.map(x=>x.cell.text.trim()).filter(Boolean).join(' / ').slice(0,70)]);
   const header=select(rows.slice(0,-1),'0'),end=el('select');
   const preview=el('div'),status=el('p');status.setAttribute('role','status');
@@ -177,7 +180,10 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    const first=Number(header.value)+1;end.replaceChildren(...rows.slice(first).map(([v,text])=>new Option(text,v)));
    end.value=String(first);paint();
   }
-  header.onchange=resetEnd;end.onchange=paint;dialog.append(save);resetEnd();
+  header.onchange=resetEnd;end.onchange=paint;dialog.append(save);
+  if(range)header.value=String(range.header);
+  resetEnd();
+  if(range){end.value=String(range.last);paint();}
  }
  function editField(id,suggestion){
   const t=template();if(kind!=='templates')return;const old=t.fields.find(f=>f.id===id);const d=modal('确认这个填写区');const name=el('input');name.value=old?.label??suggestion;name.maxLength=100;
@@ -241,7 +247,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
   inspector.replaceChildren();const item=selectedItem(),t=template();if(!item){inspector.append(el('h3','一份表，贯穿全过程'),el('p','01 导入与核对\n02 确认填写区\n03 配置办理人\n04 填写与流转\n05 追溯与归档'),el('p','本地推演，角色切换不是登录认证。正式签署需要打印后手签或接入电子签章。','forms-boundary'));return;}
   inspector.append(el('span','THE SAME DOCUMENT','eyebrow'),el('h3',kind==='templates'?'先确认，再运行':'办理这份业务'));
   if(kind==='templates'){
-   inspector.append(el('p','点击原表任意格子，设置名称、负责阶段和必填要求。空白格只是候选区，不能代替业务确认。'),button('配置办理流程',configureFlow),button('配置清单摘要',configureSummary),button('用自然语言调整规则',configureNaturalRule),button('用此表发起业务 →',newCase,'primary'));
+   inspector.append(el('p','点击原表任意格子，设置名称、负责阶段和必填要求。空白格只是候选区，不能代替业务确认。'),button('开评审会',()=>openMeeting(t,workspace,commit)),button('配置办理流程',configureFlow),button('配置清单摘要',configureSummary),button('用自然语言调整规则',configureNaturalRule),button('用此表发起业务 →',newCase,'primary'));
   }else{
    const roles=[...new Set([item.submitter,...t.workflow.map(s=>s.role)])];if(!roles.includes(role))role=roles[0];const choose=select(roles.map(r=>[r,r]),role);choose.setAttribute('aria-label','表单扮演角色');choose.onchange=()=>{if(busy){choose.value=role;return;}if(!clean()){say('请先保存草稿或提交，再切换角色，避免丢失填写内容。',true);choose.value=role;return;}role=choose.value;renderCenter();renderInspector();};inspector.append(label('扮演角色（本地推演）',choose));
    const note=el('textarea');note.placeholder='办理意见；退回时必须说明原因';note.setAttribute('aria-label','表单办理意见');inspector.append(note);
@@ -272,7 +278,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
   if(!imported.length){say(reports.join('；')||'未找到可导入的模板',true);upload.value='';return;}
   await commit(w=>{w.templates.push(...imported);if(appId){const app=w.applications.find(a=>a.id===appId);app.templateIds.push(...imported.map(t=>t.id));}});kind='templates';templateReview='all';query='';selected=imported[0].id;countTrial('import');draw();say(reports.join('；')+'。请核对模板结构，确认填写区与流程。');upload.value='';
  });
- packInput.onchange=wrap(async()=>{if(!clean()){packInput.value='';return;}const file=packInput.files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('工作包不能超过 100 MB');const raw=validateWorkspace(JSON.parse(await file.text()));const next=upgradeWorkspace(raw);const d=modal('恢复业务工作包');d.append(el('p',`将载入 ${next.templates.length} 份模板、${next.cases.length} 份业务。${raw.version<3?'旧版工作包将升级为 v3；原字段按文本保留，不猜测类型，历史值与快照不改变。':''}替换前会自动下载当前工作包作为备份。`),button('备份当前并恢复',wrap(async()=>{download('FlowLens-恢复前备份.json',JSON.stringify(workspace));await commit(w=>{const revision=w.storageRevision;Object.assign(w,next,{storageRevision:revision});});appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';selected=null;view='forms';draw();d.close();say('工作包已恢复。');}),'primary'));packInput.value='';});
+ packInput.onchange=wrap(async()=>{if(!clean()){packInput.value='';return;}const file=packInput.files[0];if(!file)return;if(file.size>100*1024*1024)throw Error('工作包不能超过 100 MB');const raw=validateWorkspace(JSON.parse(await file.text()));const next=upgradeWorkspace(raw);const d=modal('恢复业务工作包');d.append(el('p',`将载入 ${next.templates.length} 份模板、${next.cases.length} 份业务。${raw.version<3?'旧版工作包将升级为 v3；原字段按文本保留，不猜测类型，历史值与快照不改变。':''}替换前会自动下载当前工作包作为备份。`),button('备份当前并恢复',wrap(async()=>{download('FlowLens-恢复前备份.json',JSON.stringify(workspace));await commit(w=>{const revision=w.storageRevision;delete w.meetingNotes;Object.assign(w,next,{storageRevision:revision});});appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';selected=null;view='forms';draw();d.close();say('工作包已恢复。');}),'primary'));packInput.value='';});
  try{workspace=await loadWorkspace();if(document.querySelector('meta[name="flowlens-demo"]')){if(!workspace.templates.length&&!workspace.cases.length){const {applicationDemo}=await import('./apps-demo.mjs');workspace=await saveWorkspace({...applicationDemo(),storageRevision:workspace.storageRevision??0});}kind='cases';selected=workspace.cases[0]?.id??null;role=workspace.cases[0]?.submitter??'填报人';}appId=workspace.applications[0]?.id??'';projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';if(appId)selected=null;ready=true;say('业务工作区已就绪。数据保存在当前浏览器，可导出工作包备份；Word 导入不调用模型。');}catch(e){say('本地存档读取失败，未覆盖原存档：'+e.message,true);importBtn.disabled=true;}
  if (ready && publicDemo && new URL(location.href).searchParams.get('trial') === 'procurement') {
    await wrap(openProcurement)();

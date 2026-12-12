@@ -30,3 +30,8 @@ td:not(:has(input)){background:#eff6f1;font-weight:600}
 @media(max-width:720px){nav{gap:5px}.trial-consent{margin:0}td{padding:3px}button{padding:11px}}
 
 [hidden]{display:none!important}
+
+dialog.meeting-dialog{width:min(94vw,760px);max-width:94vw;max-height:88vh;overflow:auto;padding:24px;border-radius:22px}
+.meeting-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.7;background:#f1f6f1;color:#1e4236;padding:18px;border-radius:14px}
+.meeting-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between}
+.meeting-dialog textarea{display:block;width:100%;min-height:130px;box-sizing:border-box}
