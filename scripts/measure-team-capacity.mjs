@@ -14,8 +14,8 @@ const dataDirectory = join(directory, 'data');
 const origin = 'http://127.0.0.1:4186';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
-const {openTeamStore} = await import(pathToFileURL(join(runtime, 'team-store.mjs')));
-const {unzipSync} = await import(pathToFileURL(join(runtime, 'team-vendor/fflate.mjs')));
+const {openTeamStore} = await import(pathToFileURL(join(runtime, 'src/team/team-store.mjs')));
+const {unzipSync} = await import(pathToFileURL(join(runtime, 'src/team/team-vendor/fflate.mjs')));
 
 if (mode === 'init') {
   await mkdir(dataDirectory, {mode: 0o700}); // Refuse to reuse any prior database directory.

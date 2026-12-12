@@ -4,14 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'team*'
-      - 'team-vendor/**'
-      - 'forms*.mjs'
-      - 'forms*.js'
-      - 'forms.css'
-      - 'apps*.mjs'
-      - 'apps*.js'
-      - 'studio.*'
+      - 'src/**'
+      - 'tests/**'
+      - 'server.mjs'
+      - 'team-server.mjs'
+      - 'docs/examples/**'
+      - 'docs/videos/*.mp4'
+      - 'docs/team-deployment.md'
       - 'scripts/build-demo.mjs'
       - 'scripts/*team*'
       - 'Dockerfile.team'

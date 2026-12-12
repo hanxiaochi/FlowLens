@@ -1,10 +1,10 @@
 import http from 'node:http';
-import {projectArchiveLimit} from './team-project-check.mjs';
-import {printableProjectReview} from './team-project-review.mjs';
+import {projectArchiveLimit} from './src/team/team-project-check.mjs';
+import {printableProjectReview} from './src/team/team-project-review.mjs';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve, extname} from 'node:path';
-import {openTeamStore, fail} from './team-store.mjs';
+import {openTeamStore, fail} from './src/team/team-store.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const staticFiles = new Set(['forms-store.mjs', 'apps-model.mjs', 'apps-requirements.mjs', 'apps-scenarios.mjs', 'forms-acceptance.mjs', 'team.html', 'team-ui.js', 'team-http.mjs', 'team-recovery.mjs', 'team-drafts.mjs', 'team-delivery.mjs', 'team.css', 'forms.css', 'forms-detail-ui.js', 'forms-schema.mjs', 'forms-model.mjs', 'forms-rules.mjs', 'forms-print.mjs']);
@@ -50,7 +50,7 @@ export function createTeamServer({database = resolve(root, '.local/team.sqlite')
         if (req.method !== 'GET') fail(405, '方法不支持');
         const file = path === '/' ? 'team.html' : path.slice(1);
         if (!staticFiles.has(file)) fail(404, '页面不存在');
-        const data = await readFile(resolve(root, file));
+        const data = await readFile(resolve(root, 'src', file.startsWith('team') ? 'team' : '.', file));
         res.writeHead(200, {'Content-Type': extname(file) === '.html' ? 'text/html; charset=utf-8' : extname(file) === '.css' ? 'text/css' : 'text/javascript'});
         return res.end(data);
       }

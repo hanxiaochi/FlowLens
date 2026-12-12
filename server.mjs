@@ -1,8 +1,9 @@
+import {browserAssets} from './src/browser-assets.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
-import {validateModel,validateData,initialData,MODEL_GUIDE} from './model.mjs';
+import {validateModel,validateData,initialData,MODEL_GUIDE} from './src/studio/model.mjs';
 export function createServer({generationTimeoutMs=120000}={}){
  let config={baseUrl:'https://api.openai.com/v1',model:'',apiKey:'',protocol:'responses'};
  let attemptSequence=0;
@@ -61,8 +62,11 @@ export function createServer({generationTimeoutMs=120000}={}){
  }return send(res,404,{error:'接口不存在'});
  }
  const local=pathname==='/forms-vendor/fflate.js'?'node_modules/fflate/esm/browser.js':pathname==='/'?'studio.html':pathname.startsWith('/vendor/')?'node_modules/three/'+pathname.slice(8):pathname.slice(1);
- const file=resolve(root,local);if(!file.startsWith(root.endsWith(sep)?root:root+sep))return send(res,403,{error:'禁止访问'});
- const allowed=['node_modules/fflate/esm/browser.js','forms.css','forms-demo.mjs','forms-print.mjs','forms-ui.js','forms-docx.mjs','forms-field-names.mjs','forms-review.mjs','forms-review-ui.js','forms-model.mjs','forms-rules.mjs','forms-detail-ui.js','apps-handoff.mjs', 'apps-scenarios.mjs', 'apps-model.mjs', 'apps-requirements.mjs','trial-metrics.js','trial-feedback-ui.js','apps-ui.js','apps-delivery.js','apps-verify.mjs','apps-demo.mjs','forms-schema.mjs','forms-system.mjs','forms-delivery-ui.js','forms-acceptance.mjs','forms-verify.mjs','forms-store.mjs','image-input.mjs','studio.html','studio.js','studio.css','model.mjs','examples.mjs','scene.js','graph.js','export.mjs','deployment.mjs','layout.mjs','layout-ui.js','impact.mjs','layout.css','diagrams.mjs','diagrams-ui.js'];if(!allowed.includes(local)&&!local.startsWith('node_modules/three/build/')&&!local.startsWith('node_modules/three/examples/jsm/'))return send(res,404,{error:'不存在'});
+ const vendor=local==='node_modules/fflate/esm/browser.js'||local.startsWith('node_modules/three/build/')||local.startsWith('node_modules/three/examples/jsm/');
+ const source=vendor?local:local==='studio.html'?'src/studio/studio.html':browserAssets.get(local);
+ if(!source)return send(res,404,{error:'不存在'});
+ const file=resolve(root,source);
+ if(!file.startsWith(root.endsWith(sep)?root:root+sep))return send(res,403,{error:'禁止访问'});
  try{const data=await readFile(file);res.writeHead(200,{'Content-Type':extname(file)==='.html'?'text/html; charset=utf-8':extname(file)==='.css'?'text/css':'text/javascript','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});res.end(data);}catch{return send(res,404,{error:'文件不存在'});}
  }catch(e){send(res,400,{error:e.message});}});
 }

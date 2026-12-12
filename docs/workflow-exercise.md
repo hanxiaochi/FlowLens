@@ -22,3 +22,8 @@ Under **Home → Review open questions**, write down who decides, what evidence 
 A possible requirement for discussion is that each delivery gets its own receipt. With ten ordered and six accepted, the order stays open with four outstanding. Accepting four more closes it. Reopening a saved receipt must never count the same six twice.
 
 That requirement still needs a stakeholder decision. The exercise does not implement split deliveries or accounting. Roles are simulated locally. Use fictional data.
+
+
+## Run a review meeting
+
+Open a request or an imported form and select **Workflow review**. Compare each role with its required fields and return path. If approval can proceed without a comment, ask the reviewer what evidence they need. Record a decision, owner and follow-up date. **Save meeting notes** stores the notes locally for that template. **Download review** includes your current notes in a text file. A version change prompts a recheck. Notes do not change the workflow or constitute sign-off. Full workspace backups include meeting notes, so check them before sharing.

@@ -1,9 +1,9 @@
 import {resolve} from 'node:path';
 import {existsSync, mkdirSync, chmodSync, mkdtempSync, copyFileSync, linkSync, rmSync, statSync} from 'node:fs';
 import {DatabaseSync, backup} from 'node:sqlite';
-import {openTeamStore} from '../team-store.mjs';
-import {upgradeWorkspace} from '../forms-store.mjs';
-import {validateAttachmentSnapshot} from '../team-attachments.mjs';
+import {openTeamStore} from '../src/team/team-store.mjs';
+import {upgradeWorkspace} from '../src/forms-store.mjs';
+import {validateAttachmentSnapshot} from '../src/team/team-attachments.mjs';
 
 const [action, target] = process.argv.slice(2);
 const filename = resolve(process.env.FLOWLENS_DATABASE || '.local/team.sqlite');

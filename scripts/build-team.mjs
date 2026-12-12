@@ -4,7 +4,45 @@ import {fileURLToPath} from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = resolve(process.argv[2] || resolve(root, 'dist-team'));
-const files = ['team-server.mjs', 'team-store.mjs', 'team-definition-diff.mjs', 'team-csv-import.mjs', 'team-read-model.mjs', 'team-attachments.mjs', 'team-project-export.mjs', 'team-project-review.mjs', 'team-ledger-export.mjs', 'team-project-check.mjs', 'team-project-restore.mjs', 'team-vendor/fflate.mjs', 'team-vendor/FFLATE-LICENSE.txt', 'team-ui.js', 'team-http.mjs', 'team-recovery.mjs', 'team-drafts.mjs', 'team-delivery.mjs', 'team.html', 'team.css', 'forms-store.mjs', 'forms-model.mjs', 'forms-schema.mjs', 'forms-rules.mjs', 'forms-print.mjs', 'forms.css', 'forms-detail-ui.js', 'apps-model.mjs', 'apps-requirements.mjs', 'apps-scenarios.mjs', 'forms-acceptance.mjs', 'scripts/team-admin.mjs', 'docs/team-deployment.md', 'Dockerfile.team', 'compose.team.yaml', 'deploy/Caddyfile', '.dockerignore'];
+const files = [
+  'team-server.mjs',
+  'src/team/team-store.mjs',
+  'src/team/team-definition-diff.mjs',
+  'src/team/team-csv-import.mjs',
+  'src/team/team-read-model.mjs',
+  'src/team/team-attachments.mjs',
+  'src/team/team-project-export.mjs',
+  'src/team/team-project-review.mjs',
+  'src/team/team-ledger-export.mjs',
+  'src/team/team-project-check.mjs',
+  'src/team/team-project-restore.mjs',
+  'src/team/team-vendor/fflate.mjs',
+  'src/team/team-vendor/FFLATE-LICENSE.txt',
+  'src/team/team-ui.js',
+  'src/team/team-http.mjs',
+  'src/team/team-recovery.mjs',
+  'src/team/team-drafts.mjs',
+  'src/team/team-delivery.mjs',
+  'src/team/team.html',
+  'src/team/team.css',
+  'src/forms-store.mjs',
+  'src/forms-model.mjs',
+  'src/forms-schema.mjs',
+  'src/forms-rules.mjs',
+  'src/forms-print.mjs',
+  'src/forms.css',
+  'src/forms-detail-ui.js',
+  'src/apps-model.mjs',
+  'src/apps-requirements.mjs',
+  'src/apps-scenarios.mjs',
+  'src/forms-acceptance.mjs',
+  'scripts/team-admin.mjs',
+  'docs/team-deployment.md',
+  'Dockerfile.team',
+  'compose.team.yaml',
+  'deploy/Caddyfile',
+  '.dockerignore',
+];
 for (const file of files) {
   await mkdir(dirname(resolve(output, file)), {recursive: true});
   await copyFile(resolve(root, file), resolve(output, file));

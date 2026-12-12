@@ -5,7 +5,7 @@ import {mkdtemp, rm, rmdir, writeFile} from 'node:fs/promises';
 import https from 'node:https';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {applicationDemo} from '../apps-demo.mjs';
+import {applicationDemo} from '../src/apps-demo.mjs';
 
 // Runs only on an isolated Docker host with ports 80 and 443 available.
 const project = 'flowlens-compose-' + randomUUID();

@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {applicationDemo} from '../apps-demo.mjs';
+import {applicationDemo} from '../src/apps-demo.mjs';
 
 const id = 'flowlens-ci-' + randomUUID();
 const image = id + ':test';
