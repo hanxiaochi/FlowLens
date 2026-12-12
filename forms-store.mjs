@@ -34,6 +34,14 @@ export function validateWorkspace(value,{allowAttachmentReferences=false,copy=tr
   }
  }
  for(const r of value.cases)if(r.relatedId&&!cases.has(r.relatedId))throw Error('关联单据不存在');
+ if(value.meetingNotes!==undefined){
+  if(!Array.isArray(value.meetingNotes)||value.meetingNotes.length>value.templates.length)throw Error('会议记录列表无效');
+  const seen=new Set();
+  for(const note of value.meetingNotes){
+   if(!ids.has(note?.templateId)||seen.has(note.templateId)||!Number.isSafeInteger(note.version)||note.version<1)throw Error('会议记录关联无效');
+   string(note.text,12000);seen.add(note.templateId);
+  }
+ }
  validateApplications(value);
  return copy ? structuredClone(value) : value;
 }

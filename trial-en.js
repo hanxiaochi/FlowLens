@@ -1,3 +1,4 @@
+import {openMeeting} from './forms-review-ui.js';
 import {countTrial,trialConsent} from './trial-metrics.js';
 import {openTrialFeedback} from './trial-feedback-ui.js';
 import {loadWorkspace,commitWorkspace,upgradeWorkspace} from './forms-store.mjs';
@@ -168,6 +169,8 @@ function edit(r){
   else if(r.appId===appId)box.append(button('Review open questions',worksheet,'primary'));
   else box.append(button('Give feedback',()=>openTrialFeedback(true)));
   if(r.relatedId)box.append(button('Source request',()=>{if(leave())edit(workspace.cases.find(c=>c.id===r.relatedId));}));
+  if(workspace.templates.some(t=>t.id===r.template.id))
+    box.append(button('Workflow review',()=>openMeeting(r.template,workspace,async change=>{workspace=await commitWorkspace(workspace,change);},true,en)));
   box.append(button('Download record',()=>download('saved-record.json',JSON.stringify(r,null,2))));
   if(r.events.length)box.append(node('h3','Activity'));
   for(const e of [...r.events].reverse())box.append(node('p',[en(e.role),en(e.from)+' → '+en(e.to),e.note].filter(Boolean).join(' · ')));
