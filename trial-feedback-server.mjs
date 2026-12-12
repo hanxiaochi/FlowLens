@@ -8,14 +8,18 @@ const day = 86400000;
 export function feedbackServer(filename) {
   const db = new DatabaseSync(filename);
   db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY, at INTEGER NOT NULL, message TEXT NOT NULL)');
+  db.exec('CREATE TABLE IF NOT EXISTS trial_counts(day TEXT, action TEXT, total INTEGER NOT NULL, PRIMARY KEY(day, action))');
+  const actions = new Set(['visit','procurement','supervision','import','worksheet','submit','complete']);
+  const increment = db.prepare('INSERT INTO trial_counts VALUES(?,?,1) ON CONFLICT(day,action) DO UPDATE SET total=total+1 WHERE total<100000');
   const key = randomBytes(32);
   const recent = new Map();
   function clean(now) {
+    db.prepare('DELETE FROM trial_counts WHERE day < ?').run(new Date(now - 30 * day).toISOString().slice(0,10));
     db.prepare('DELETE FROM feedback WHERE at < ?').run(now - 30 * day);
     for (const [id, at] of recent) if (at <= now - 60000) recent.delete(id);
   }
   clean(Date.now());
-  const timer = setInterval(() => clean(Date.now()), 3600000).unref();
+  const timer = setInterval(() => clean(Date.now()), 60000).unref();
   const server = http.createServer({requestTimeout:10000, headersTimeout:10000}, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Vary', 'Origin');
@@ -43,6 +47,15 @@ export function feedbackServer(filename) {
       }
       let data;
       try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reply(400); }
+      if (data && Object.keys(data).length === 1 && actions.has(data.action)) {
+        const now = Date.now();
+        const source = req.headers['x-feedback-client'] || req.socket.remoteAddress || '';
+        const bucket = data.action + ':' + createHmac('sha256',key).update(source).digest('hex');
+        if (recent.get(bucket) > now - 60000 || recent.size >= 50000) return reply(429);
+        increment.run(new Date(now).toISOString().slice(0,10), data.action);
+        recent.set(bucket, now);
+        return reply(204);
+      }
       if (!data || Object.keys(data).length !== 2 || typeof data.id !== 'string' ||
           !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(data.id) ||
           typeof data.message !== 'string' || !data.message.trim() || data.message.length > 800) return reply(400);

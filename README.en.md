@@ -10,6 +10,8 @@ Ten devices were ordered and six arrived. Who follows up on the other four? Sele
 
 In the live example, select 说说你卡在哪一步 to preview and send a private note without an account. GitHub remains available for public discussion.
 
+Optional usage counts are off by default. If you opt in, the service groups fixed action names by UTC day. No form data or persistent visitor ID is included. Uncheck to stop or reload to reset.
+
 No installation or API key needed. Start with a fictional supervision application, or explore approvals and 3D deployment in the interaction lab. AI generation is disabled in the public demo; your edits stay in your browser. The demo interface is currently in Chinese.
 
 **Bring your customer's forms and ideas. Work out what the system should do together.**
