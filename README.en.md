@@ -1,20 +1,36 @@
-# FlowLens
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/?trial=procurement&amp;lang=en"><img src="docs/images/flowlens.svg" width="100%" alt="FlowLens — From Word forms to working prototypes"></a>
+</p>
 
-**Turn a Word form into a working prototype and uncover missing rules before development.**
+<p align="center"><strong>Turn a Word form into a prototype your team can try together.</strong></p>
 
-[Try it in English](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en) · [Watch 33 seconds](https://hanxiaochi.github.io/FlowLens/inspection-en.mp4) · [Interview exercise](docs/workflow-exercise.md) · [Latest release](https://github.com/hanxiaochi/FlowLens/releases/latest) · [简体中文](README.md)
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/?trial=procurement&amp;lang=en"><strong>▶ Try the demo</strong></a>　·
+  <a href="https://hanxiaochi.github.io/FlowLens/inspection-en.mp4">33-second video</a>　·
+  <a href="docs/workflow-exercise.md">Field exercise</a>　·
+  <a href="https://github.com/hanxiaochi/FlowLens/releases/latest">Latest release</a>　·
+  <a href="README.md">简体中文</a>
+</p>
 
-You ordered ten tablets. Six arrive today. If the inspector approves the delivery, who tracks the other four?
+## Ten ordered. Six delivered. Who tracks the other four?
 
-Choose **Start purchase request → Fill example → Submit**. Approve the budget, record the six tablets, then try to register another delivery. The sample allows one receipt per request. Use the discovery worksheet to capture the rule your team needs.
+In the [procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en), choose **Start purchase request → Fill example → Submit**. Approve the budget and accept six tablets. Try to log another delivery. The same receipt reopens because the sample allows only one per request.
 
-<a href="https://hanxiaochi.github.io/FlowLens/inspection-en.mp4"><img src="docs/images/preview-en.jpg" width="560" alt="Watch a Word inspection form go through review, correction and approval"></a>
+> **Ask the team**　Can we close this inspection while keeping the purchase request open?
 
-## Bring a form to the meeting
+## From a form to a review
 
-1. **Import** a redacted `.docx` and check the suggested field names against the original.
-2. **Run a review** as the operator and reviewer. Return the form for changes and check the history.
-3. **Open Workflow review** to record decisions, owners and acceptance criteria. Download the notes for your team.
+| Step | Try it together | Ask the process owner |
+| :--- | :--- | :--- |
+| **01　Import** | Open a redacted `.docx` and check the detected fields. | Who fills in each required field? |
+| **02　Review** | Switch roles and return a form for changes. | Who gets it back after a correction? |
+| **03　Handoff** | Open **Workflow review** and download the notes. | Who follows up and what counts as done? |
+
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/inspection-en.mp4"><img src="docs/images/preview-en.jpg" width="52%" alt="Watch the Word inspection and return workflow"></a>
+  <a href="docs/studio.en.md"><img src="docs/images/deployment.png" width="43%" alt="Explore the network, server and database in 3D"></a>
+</p>
+<p align="center"><a href="https://hanxiaochi.github.io/FlowLens/inspection-en.mp4">▶ Watch a form return for changes</a>　 · 　<a href="docs/studio.en.md">Explore 3D deployment ↗</a></p>
 
 No account or model key is needed. Public AI generation is off. Forms stay in this browser, so export important work before clearing site data. The full design studio and [team deployment guide](docs/team-deployment.md) are in Chinese.
 
@@ -37,4 +53,4 @@ npm ci
 npm start
 ```
 
-[Prototype lab and AI settings](docs/studio.en.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md) · [Give feedback](https://github.com/hanxiaochi/FlowLens/issues)
+[Documentation](docs/README.md) · [Development](docs/development.md) · [Changelog](CHANGELOG.md) · [Give feedback](https://github.com/hanxiaochi/FlowLens/issues)

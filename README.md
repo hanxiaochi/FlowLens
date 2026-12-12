@@ -1,20 +1,36 @@
-# FlowLens
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/"><img src="docs/images/flowlens.svg" width="100%" alt="FlowLens — 从 Word 表格到业务流程"></a>
+</p>
 
-**把 Word 表格变成能试办的流程，和业务人员一起找出没说清的规则。**
+<p align="center"><strong>带一张 Word 表来，和业务人员一起把流程走一遍。</strong></p>
 
-[在线试用](https://hanxiaochi.github.io/FlowLens/) · [看 33 秒演示](https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4) · [使用指南](docs/README.md) · [下载正式版](https://github.com/hanxiaochi/FlowLens/releases/latest) · [English](README.en.md)
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/"><strong>▶ 在线试用</strong></a>　·
+  <a href="https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4">33 秒演示</a>　·
+  <a href="docs/README.md">使用指南</a>　·
+  <a href="https://github.com/hanxiaochi/FlowLens/releases/latest">下载正式版</a>　·
+  <a href="README.en.md">English</a>
+</p>
 
-采购了 10 台设备，今天只到 6 台。验收人点了「通过」，剩下的 4 台谁跟进？
+## 订了 10 台，只到 6 台。剩下的 4 台谁跟进？
 
-打开[办公采购样例](https://hanxiaochi.github.io/FlowLens/?trial=procurement)，从申请走到收货，再试着登记第二次到货。样例只支持一次收货。把你们实际的处理办法写进需求工作单，带给开发团队。
+在[办公采购样例](https://hanxiaochi.github.io/FlowLens/?trial=procurement)里，试着验收 6 台，再登记第二次到货。你会回到原来的收货单，因为样例只允许一张申请对应一次收货。
 
-<a href="https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4"><img src="docs/images/preview-zh.jpg" width="560" alt="点击观看 Word 来料验收表的导入、退回、复测与归档"></a>
+> **带到评审会上问一句**　这次验收可以结束，但采购申请是不是应该继续开着？
 
-## 带自己的表开评审会
+## 从一张表到一份评审稿
 
-1. **导入**一张脱敏的 `.docx`，核对表头、填写区和必填项。
-2. **试办**一张单据，切换角色，看看谁能审批、退回后交给谁。
-3. **开评审会**，把待确认问题、负责人和验收依据写进可下载的评审稿。
+| 步骤 | 现场怎么试 | 要弄清楚什么 |
+| :--- | :--- | :--- |
+| **01　导入** | 选择一份脱敏的 `.docx`，核对合并表头和填写区 | 哪些格子必填，谁来填？ |
+| **02　试办** | 轮流扮演填报人和审核人，退回一张单据 | 谁能退回，改完交给谁？ |
+| **03　交接** | 点「开评审会」，记录结论，下载评审稿 | 谁跟进，怎样才算办完？ |
+
+<p align="center">
+  <a href="https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4"><img src="docs/images/preview-zh.jpg" width="52%" alt="观看来料验收表退回复测的操作演示"></a>
+  <a href="docs/studio.md"><img src="docs/images/deployment.png" width="43%" alt="在 3D 场景中查看网络、服务器和数据库"></a>
+</p>
+<p align="center"><a href="https://hanxiaochi.github.io/FlowLens/inspection-zh.mp4">▶ 看一张表如何退回重填</a>　 · 　<a href="docs/studio.md">探索 3D 部署场景 ↗</a></p>
 
 公开演示无需注册，AI 已关闭。表单保存在当前浏览器，清理数据前请导出备份。多人协作需要[部署团队版](docs/team-deployment.md)。
 
@@ -27,7 +43,7 @@ https://github.com/user-attachments/assets/38d1eb67-6578-40bb-aacc-599f04eefb60
 
 </details>
 
-## 本地运行
+## 在自己的电脑上运行
 
 安装 [Node.js 24 LTS](https://nodejs.org/)，在仓库目录执行以下命令，然后打开 [127.0.0.1:4173](http://127.0.0.1:4173/)。
 
@@ -36,4 +52,4 @@ npm ci
 npm start
 ```
 
-[原型与 AI 设置](docs/studio.md) · [代码结构与测试](docs/development.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/hanxiaochi/FlowLens/issues)
+[表单指南](docs/forms-guide.md) · [代码结构与测试](docs/development.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/hanxiaochi/FlowLens/issues)
