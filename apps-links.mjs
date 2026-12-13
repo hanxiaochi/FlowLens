@@ -145,7 +145,7 @@ export function inspectLink(app,source,target,selected=new Set()){
     issues.push('保存后，下游须从已完成的上游发起，不能再单独新建。');
   if(app.relations.some(r=>r.to===target.id&&r.from!==source.id))
     issues.push('下游还有其他入口。当前每次只关联一份来源单，是否需要同时核对多张单据？');
-  issues.push('一份上游单据在同一关系下只能发起一份下游单据。分批办理或多次回复时由谁跟进？');
+  issues.push(existing?.batches?'逐批验收，退回的批次需原单修改。未交付余量由谁跟进？':'一份上游单据在同一关系下只能发起一份下游单据。分批办理或多次回复时由谁跟进？');
   return {existing,rows,alerts,issues,blocked:reverse.length>0};
 }
 

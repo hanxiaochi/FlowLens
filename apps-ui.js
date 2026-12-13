@@ -9,7 +9,7 @@ import {renderDetailField} from './forms-detail-ui.js';
 import {applicationDelivery} from './apps-delivery.js';
 import {summarizeRecord} from './forms-model.mjs';
 import {saveRequirement, confirmRequirement, requirementDefinition, requirementStatus, requirementStatusLabels, requirementTarget, requirementsText, requirementDefinitionText, recordRequirementObservation, observationFields, observationStatus, observationStatusLabels, observationText, runRequirementScenario, scenarioRunStatus, scenarioStatusLabels, scenarioRunText} from './apps-requirements.mjs';
-import {createApplication, createProject, startProjectCase, validateRelation, applicationPackage, discoveryFields, discoveryText, implementationFields} from './apps-model.mjs';
+import {batchStatus, createApplication, createProject, startProjectCase, validateRelation, applicationPackage, discoveryFields, discoveryText, implementationFields} from './apps-model.mjs';
 
 const element = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -82,9 +82,11 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
   const hero = element('div', undefined, 'application-hero');
   const heading = element('div');
   heading.append(element('span', 'YOUR BUSINESS WORKSPACE', 'eyebrow'), element('h2', app.name), element('p', '选择项目，查看待办，从业务入口开始办理。'));
-  if (['demo-supervision', 'office-purchase'].includes(app.id) && document.querySelector('meta[name="flowlens-demo"]')) {
+  if (['demo-supervision', 'office-purchase', 'office-batches'].includes(app.id) && document.querySelector('meta[name="flowlens-demo"]')) {
     const feedback = button('说说你卡在哪一步', openTrialFeedback);
-    const trialQuestion = app.id === 'office-purchase'
+    const trialQuestion = app.id === 'office-batches'
+      ? '试试看：订购 10 台，先验 6 台。再登记 4 台，退回修改一次，看看余量什么时候归零。'
+      : app.id === 'office-purchase'
       ? '试用题：申请 10 台设备，今天只到 6 台。谁登记余下的 4 台？当前样例按一次到货设计，请记下需要补充的规则。'
       : '试用题：一张指令有三项整改，施工方只完成两项。你会让谁决定能否先回复？';
     if (englishTrial) {
@@ -151,7 +153,10 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     for (const field of summarizeRecord(record)) summary.append(element('dt', field.label), element('dd', field.text));
     card.append(summary, element('p', '单据编号 ' + record.id, 'forms-record-id'), button('打开这份单据', () => onOpen('cases', record.id)));
     for (const relation of app.relations.filter(item => item.from === record.template.id)) {
-      const downstream = button(relation.label, async () => {
+      const progress = relation.batches && batchStatus(record,workspace.cases);
+      if(progress)card.append(element('p', '已验 '+progress.accepted+' / '+progress.total+' · 在办 '+progress.pending+' · 待验 '+progress.remaining));
+      if(progress.closed)continue;
+      const downstream = button(progress.active?'继续本批':progress.accepted?'登记下一批':relation.label, async () => {
         const result = startProjectCase(workspace, {appId, projectId, templateId: relation.to, sourceId: record.id, relationId: relation.id});
         if (!result.existing) await mutate(next => next.cases.unshift(result.record));
         onOpen('cases', result.record.id); say(result.existing ? '已打开此前发起的下游单据。' : '已带入上游资料，请核对后填写。');
@@ -482,7 +487,7 @@ export function renderApplications(host, {workspace, appId, projectId, role, onS
     const relationshipList = element('div');
     function renderRelations() {
       relationshipList.replaceChildren();
-      for (const relation of draft.relations) relationshipList.append(element('p', `${templates.find(item => item.id === relation.from).title} → ${templates.find(item => item.id === relation.to).title} · ${relation.mappings.length} 项带入`), button('移除关系 ' + relation.label, () => { draft.relations = draft.relations.filter(item => item.id !== relation.id); renderRelations(); }));
+      for (const relation of draft.relations) relationshipList.append(element('p', `${templates.find(item => item.id === relation.from).title} → ${templates.find(item => item.id === relation.to).title} · ${relation.mappings.length} 项带入`), relation.batches ? element('small','逐批验收 · 样例固定规则') : button('移除关系 ' + relation.label, () => { draft.relations = draft.relations.filter(item => item.id !== relation.id); renderRelations(); }));
     }
     renderRelations(); dialog.append(relationshipList);
     const from = choice(templates.map(item => [item.id, item.title]), templates[0]?.id);

@@ -75,12 +75,105 @@ export function projectRoles(workspace, projectId) {
   return [...new Set([...templates.flatMap(item => [item.submitterRole || '填报人', ...item.workflow.map(stage => stage.role)]), ...records.map(item => item.submitter)])];
 }
 
+// Batches are opt-in. Each request retains its policy even after template edits.
+function batchField(template,id,kind){
+  const f=template.fields.find(x=>x.id===id);
+  if(!f||f.owner!=='draft'||!f.required||(f.type??'text')!==kind)
+    throw Error('分批收货需要必填的订购数量、实收数量和到货单号，请核对字段。');
+  return f;
+}
+
+function validateBatchDefinition(app,relation,source,target){
+  const policy=relation.batches;
+  if(!policy||typeof policy!=='object'||typeof policy.ticket!=='string'||
+    typeof policy.ordered!=='string'||typeof policy.received!=='string')throw Error('分批收货配置无效');
+  const order=batchField(source,policy.ordered,'number');
+  const receipt=batchField(target,policy.received,'number');
+  batchField(target,policy.ticket,'text');
+  if((order.unit??'')!==(receipt.unit??''))throw Error('订购与收货数量单位必须相同');
+  if(relation.mappings.some(m=>[policy.received,policy.ticket].includes(m.to))||
+    app.bindings.some(b=>b.templateId===target.id&&[policy.ticket,policy.received].includes(b.fieldId)))
+    throw Error('每批数量和到货单号需单独填写');
+  if(app.relations.some(r=>r.id!==relation.id&&((r.batches&&r.from===source.id)||r.to===target.id)))
+    throw Error('同一申请只支持一条分批关系，收货单不能另设入口');
+}
+
+function whole(value,optional,english){
+  const text=String(value??'').trim();
+  if(!text&&optional)return 0;
+  if(!/^\d+$/.test(text)||!Number.isSafeInteger(Number(text))||Number(text)<1)
+    throw Error(english?'Please enter a positive whole quantity.':'请填写大于零的整数数量。');
+  return Number(text);
+}
+
+export function batchStatus(order,cases,english=false){
+  const plan=order?.batchPlan;
+  if(!plan)return null;
+  const total=whole(order.values[plan.ordered],order.status==='draft',english);
+  const deliveries=cases.filter(r=>r.link?.sourceId===order.id&&r.link.relationId===plan.relationId);
+  let accepted=0,pending=0,active=null;
+  const tickets=new Set();
+  for(const r of deliveries){
+    if(order.status!=='complete'||r.relatedId!==order.id||r.projectId!==order.projectId||
+       r.appId!==order.appId||r.link.sourceRevision!==order.revision)throw Error('收货单与已完成的来源修订不符');
+    batchField(r.template,plan.received,'number');
+    batchField(r.template,plan.ticket,'text');
+    const count=whole(r.values[plan.received],r.status==='draft',english);
+    const ticket=(r.values[plan.ticket]??'').normalize('NFKC').trim().toUpperCase();
+    if(!ticket&&r.status!=='draft')throw Error(english?'Please enter the delivery ID.':'请填写到货单号。');
+    if(ticket&&tickets.has(ticket))throw Error(english?'Please use a different delivery ID. This one is already recorded.':'此申请已使用该到货单号，请核对是否重复收货。');
+    if(ticket)tickets.add(ticket);
+    if(r.status==='complete')accepted+=count;
+    else{
+      if(active)throw Error('同一申请已有在办收货单，请先完成这一批。');
+      active=r;pending=count;
+    }
+  }
+  if(accepted>total||pending>total-accepted||(active&&total===accepted))
+    throw Error(english?'Please check the quantity. Quantity still to accept: '+Math.max(total-accepted,0)+'.':
+      '收货数量超过待验余量，当前还可验收 '+Math.max(total-accepted,0)+' 件。');
+  return {total,accepted,pending,remaining:total-accepted,active,deliveries,closed:total>0&&accepted===total};
+}
+
+function validateBatchRecords(workspace){
+  if(!workspace.applications?.some(a=>a.relations.some(r=>r.batches))&&!workspace.cases.some(r=>r.batchPlan))return;
+  const orders=new Map(),bySource=new Map();
+  for(const r of workspace.cases){
+    if(r.batchPlan)orders.set(r.id,r);
+    if(r.link){
+      if(!bySource.has(r.link.sourceId))bySource.set(r.link.sourceId,[]);
+      bySource.get(r.link.sourceId).push(r);
+    }
+  }
+  for(const order of orders.values()){
+    const plan=order.batchPlan;
+    const rel=workspace.applications?.find(a=>a.id===order.appId)?.relations.find(r=>r.id===plan.relationId);
+    if(!rel?.batches||rel.from!==order.template.id||
+       ['ordered','received','ticket'].some(k=>plan[k]!==rel.batches[k]))
+      throw Error('已有分批申请使用这条关系，不能移除或更改计量字段。');
+    batchField(order.template,plan.ordered,'number');
+    batchStatus(order,bySource.get(order.id)??[]);
+  }
+  for(const r of workspace.cases){
+    const app=workspace.applications?.find(a=>a.id===r.appId);
+    if(!r.batchPlan&&app?.relations.some(x=>x.batches&&x.from===r.template.id))throw Error('分批申请缺少计量规则。');
+    const inbound=app?.relations.find(x=>x.batches&&x.to===r.template.id);
+    if(inbound&&(!orders.has(r.relatedId)||r.link?.relationId!==inbound.id||orders.get(r.relatedId).template.id!==inbound.from))
+      throw Error('分批收货单缺少有效的来源申请。');
+    if(r.link){
+      const source=orders.get(r.link.sourceId);
+      if(source?.batchPlan.relationId===r.link.relationId&&!inbound)throw Error('收货单类型与申请不一致。');
+    }
+  }
+}
+
 export function validateRelation(app, relation, templates) {
   const source = templates.find(item => item.id === relation.from);
   const target = templates.find(item => item.id === relation.to);
   if (!relation.id || !relation.label?.trim() || relation.label.length > 200 || !source || !target || source.id === target.id) throw Error('请选择不同的上游、下游模板并填写关系名称');
   if (![source.id, target.id].every(id => app.templateIds.includes(id))) throw Error('关联模板必须属于同一应用');
   if (!Array.isArray(relation.mappings) || relation.mappings.length > 100) throw Error('字段映射无效');
+  if(relation.batches!==undefined)validateBatchDefinition(app,relation,source,target);
   const seen = new Set();
   for (const mapping of relation.mappings) {
     const from = source.fields.find(field => field.id === mapping.from);
@@ -112,11 +205,18 @@ export function startProjectCase(workspace, {appId, projectId, templateId, sourc
     if (!relation || !source || source.appId !== appId || source.projectId !== projectId || source.template.id !== relation.from) throw Error('上游业务与当前项目或关系不一致');
     if (source.status !== 'complete') throw Error('请先完成上游单据的办理，再发起下游');
     const existing = workspace.cases.find(item => item.projectId === projectId && item.link?.sourceId === sourceId && item.link.relationId === relationId);
-    if (existing) return {record: structuredClone(existing), existing: true};
+    if(relation.batches){
+      const status=batchStatus(source,workspace.cases);
+      if(!status||source.batchPlan.relationId!==relation.id)throw Error('此申请未使用分批收货规则，请从新版申请开始。');
+      const reopen=status.active??(status.closed?existing:null);
+      if(reopen)return {record:structuredClone(reopen),existing:true};
+    }else if(existing)return {record:structuredClone(existing),existing:true};
   } else if (app.relations.some(item => item.to === templateId)) {
     throw Error('请从关联的上游单据发起这份业务');
   }
   let record = createCase(template, {project: project.name, role: role || template.submitterRole || '填报人', relatedId: source?.id ?? null});
+  const outgoing=app.relations.find(r=>r.from===templateId&&r.batches);
+  if(outgoing)record.batchPlan={...outgoing.batches,relationId:outgoing.id};
   record.appId = appId;
   record.projectId = projectId;
   record.provenance = [];
@@ -198,6 +298,7 @@ export function validateApplications(workspace) {
       }
     }
   }
+  validateBatchRecords(workspace);
 }
 
 export function applicationPackage(workspace, appId) {
