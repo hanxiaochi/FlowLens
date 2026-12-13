@@ -3,18 +3,18 @@
   "version": 3,
   "applications": [
     {
-      "id": "office-purchase",
-      "name": "办公采购 · 虚构试点",
+      "id": "office-batches",
+      "name": "办公采购 · 分批验收",
       "templateIds": [
-        "purchase-request",
-        "purchase-receipt"
+        "batch-request",
+        "batch-receipt"
       ],
       "relations": [
         {
-          "id": "purchase-receiving",
+          "id": "batch-receiving",
           "label": "登记到货",
-          "from": "purchase-request",
-          "to": "purchase-receipt",
+          "from": "batch-request",
+          "to": "batch-receipt",
           "mappings": [
             {
               "from": "ref",
@@ -24,7 +24,12 @@
               "from": "item",
               "to": "item"
             }
-          ]
+          ],
+          "batches": {
+            "ordered": "ordered",
+            "received": "count",
+            "ticket": "ticket"
+          }
         }
       ],
       "bindings": [],
@@ -34,19 +39,19 @@
         "currentProcess": "样例假设：申请与收货分别登记，按编号人工配对。",
         "baseline": "待抽取历史申请与验收记录。",
         "outcome": "每份验收单可追溯到申请修订。",
-        "scope": "一份申请一次到货。",
+        "scope": "同一申请逐批验收，上一批验完再登记下一批。",
         "sources": "虚构访谈提纲，采购样例第 1 项。",
         "owner": "拟请采购负责人核对。",
-        "openQuestions": "一份申请分批到货时，谁登记余量？",
+        "openQuestions": "申请 10 台，只验收了 6 台。余下 4 台谁跟进，何时催办？",
         "deployment": "待确认办公网访问范围。"
       },
       "implementation": {
         "version": 1,
-        "firstRelease": "申请、预算审核、一次收货及验收。",
+        "firstRelease": "申请、预算审核、分批登记与验收。",
         "milestones": "采购负责人核对规则后，由申请人和收货人各演练一次。日期待定。",
         "integrations": "财务台账先人工对照；付款与库存接口另议。",
         "pilot": "拟选一个部门；参与人、观察期与样本量待确认。",
-        "acceptance": "核对申请与验收的来源编号、未配对单量。基线与阈值待确认。"
+        "acceptance": "订购 10 台，先验 6 台，第二批退回时余量仍为 4 台，补验后归零。"
       },
       "requirements": [
         {
@@ -56,7 +61,7 @@
           "origin": "manual",
           "target": {
             "kind": "field",
-            "templateId": "purchase-receipt",
+            "templateId": "batch-receipt",
             "id": "ref"
           },
           "reviews": []
@@ -66,9 +71,9 @@
   ],
   "templates": [
     {
-      "id": "purchase-request",
+      "id": "batch-request",
       "title": "采购申请单",
-      "code": "PURCHASE-REQUEST",
+      "code": "BATCH-REQUEST",
       "version": 1,
       "source": "FlowLens 虚构采购样例",
       "warnings": [],
@@ -91,6 +96,16 @@
           "required": true,
           "confirmation": "pending",
           "evidence": "虚构采购访谈样例"
+        },
+        {
+          "id": "ordered",
+          "label": "订购数量",
+          "type": "number",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例",
+          "min": 1
         },
         {
           "id": "budget",
@@ -121,7 +136,7 @@
       ],
       "blocks": [
         {
-          "id": "purchase-request-table",
+          "id": "batch-request-table",
           "type": "table",
           "grid": [
             1800,
@@ -186,6 +201,34 @@
             ],
             [
               {
+                "id": "ordered-label",
+                "text": "订购数量",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ordered-label-text",
+                    "type": "paragraph",
+                    "text": "订购数量"
+                  }
+                ]
+              },
+              {
+                "id": "ordered",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ordered-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
                 "id": "budget-label",
                 "text": "预计金额",
                 "rowspan": 1,
@@ -242,12 +285,17 @@
             ]
           ]
         }
+      ],
+      "summaryFields": [
+        "ref",
+        "item",
+        "ordered"
       ]
     },
     {
-      "id": "purchase-receipt",
+      "id": "batch-receipt",
       "title": "收货验收单",
-      "code": "PURCHASE-RECEIPT",
+      "code": "BATCH-RECEIPT",
       "version": 1,
       "source": "FlowLens 虚构采购样例",
       "warnings": [],
@@ -272,13 +320,23 @@
           "evidence": "虚构采购访谈样例"
         },
         {
+          "id": "ticket",
+          "label": "到货单号",
+          "type": "text",
+          "owner": "draft",
+          "required": true,
+          "confirmation": "pending",
+          "evidence": "虚构采购访谈样例"
+        },
+        {
           "id": "count",
           "label": "实收数量",
           "type": "number",
           "owner": "draft",
           "required": true,
           "confirmation": "pending",
-          "evidence": "虚构采购访谈样例"
+          "evidence": "虚构采购访谈样例",
+          "min": 1
         },
         {
           "id": "notes",
@@ -300,7 +358,7 @@
       ],
       "blocks": [
         {
-          "id": "purchase-receipt-table",
+          "id": "batch-receipt-table",
           "type": "table",
           "grid": [
             1800,
@@ -365,6 +423,34 @@
             ],
             [
               {
+                "id": "ticket-label",
+                "text": "到货单号",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ticket-label-text",
+                    "type": "paragraph",
+                    "text": "到货单号"
+                  }
+                ]
+              },
+              {
+                "id": "ticket",
+                "text": "",
+                "rowspan": 1,
+                "colspan": 1,
+                "blocks": [
+                  {
+                    "id": "ticket-text",
+                    "type": "paragraph",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            [
+              {
                 "id": "count-label",
                 "text": "实收数量",
                 "rowspan": 1,
@@ -421,13 +507,18 @@
             ]
           ]
         }
+      ],
+      "summaryFields": [
+        "ref",
+        "ticket",
+        "count"
       ]
     }
   ],
   "projects": [
     {
-      "id": "office-pilot",
-      "appId": "office-purchase",
+      "id": "batch-pilot",
+      "appId": "office-batches",
       "name": "行政部采购试办",
       "contractor": ""
     }

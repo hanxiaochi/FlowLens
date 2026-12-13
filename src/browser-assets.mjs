@@ -2,6 +2,7 @@
 // Server-side code, credentials and tests must never be published as browser assets.
 export const browserAssets = new Map([
   ['apps-links.mjs', 'src/apps-links.mjs'],
+  ['apps-batch-ui.js', 'src/apps-batch-ui.js'],
   ['apps-links-ui.js', 'src/apps-links-ui.js'],
   ['apps-delivery.js', 'src/apps-delivery.js'],
   ['apps-demo.mjs', 'src/apps-demo.mjs'],

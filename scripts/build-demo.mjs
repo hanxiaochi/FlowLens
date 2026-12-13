@@ -22,7 +22,7 @@ for (const [name,source] of files) {
 let html=await readFile(resolve(root,'src/studio/studio.html'),'utf8');
 html=html.replace('<head>','<head><meta name="flowlens-demo" content="public-offline"><meta name="description" content="从业务表单到审批流程，亲手体验一个系统如何工作。无需 API Key。">').replaceAll('href="/','href="./').replaceAll('src="/','src="./').replaceAll('"/vendor/','"./vendor/');
 html=html.replace('所有业务运行均为可验证的本地模拟。','公开演示 · AI 已关闭 · 数据保存在当前浏览器，请导出备份。');
-const preloads=['apps-links.mjs','apps-links-ui.js','trial-en.js','trial-metrics.js','trial-feedback-ui.js','forms-review-ui.js','forms-review.mjs','forms-model.mjs','forms-store.mjs','forms-field-names.mjs','forms-docx.mjs','forms-rules.mjs','forms-schema.mjs','apps-model.mjs','apps-requirements.mjs','apps-scenarios.mjs','forms-acceptance.mjs','forms-vendor/fflate.js'];
+const preloads=['apps-batch-ui.js','apps-links.mjs','apps-links-ui.js','trial-en.js','trial-metrics.js','trial-feedback-ui.js','forms-review-ui.js','forms-review.mjs','forms-model.mjs','forms-store.mjs','forms-field-names.mjs','forms-docx.mjs','forms-rules.mjs','forms-schema.mjs','apps-model.mjs','apps-requirements.mjs','apps-scenarios.mjs','forms-acceptance.mjs','forms-vendor/fflate.js'];
 html=html.replace('<head>',`<head><script>
 if(new URLSearchParams(location.search).get('lang')==='en'){
   for(const file of ${JSON.stringify(preloads)}){

@@ -30,7 +30,7 @@ export function applicationHandoff(app, templates) {
     scope: '当前定义下的需求与证据索引。关联表示记录归属，业务含义、生产权限和部署结果仍需实际验收。',
     discovery, definitions, requirements, crossFormRuns,
     workflow: forms.map(form => ({title: form.title, submitter: form.submitterRole, steps: form.workflow.map(step => ({label: step.label, role: step.role}))})),
-    transitions: app.relations.map(link => ({label: link.label, from: forms.find(form => form.id === link.from).title, to: forms.find(form => form.id === link.to).title})),
+    transitions: app.relations.map(link => ({label: link.label, ...(link.batches ? {batches:structuredClone(link.batches)} : {}), from: forms.find(form => form.id === link.from).title, to: forms.find(form => form.id === link.to).title})),
     implementation: implementationFields.map(([key, label]) => ({key, label, value: app.implementation?.[key] ?? ''})),
     missingDiscovery: discovery.filter(item => !item.value.trim()).map(item => item.label),
     unlinkedTemplates: definitions.filter(item => !item.requirementIds.length).map(item => ({id: item.id, title: item.title})),
@@ -74,7 +74,7 @@ export function businessProposalText(report) {
   return [report.applicationName + ' · 业务方案与实施计划',
     lines(report.discovery),
     '拟采用的表式与办理职责\n' + report.workflow.map(form => form.title + '：' + form.submitter + '发起 → ' + form.steps.map(step => step.label + '（' + step.role + '）').join(' → ')).join('\n'),
-    '表单之间怎样流转\n' + (report.transitions.map(link => link.from + ' → ' + link.to + '（' + link.label + '）').join('\n') || '尚未配置跨表关系'),
+    '表单之间怎样流转\n' + (report.transitions.map(link => link.from + ' → ' + link.to + '（' + link.label + '）' + (link.batches ? ' · 按申请逐批验收，同一申请到货单号不可重复，上一批验完再登记。待验量为订购数减已验数，不能超收。' : '')).join('\n') || '尚未配置跨表关系'),
     '业务规则与确认情况\n' + (fieldEvidence.join('\n\n') || '尚无需求依据记录，请先录入待核对的业务规则及其出处。'),
     '实施计划\n' + lines(report.implementation)
   ].join('\n\n');

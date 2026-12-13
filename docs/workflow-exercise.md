@@ -8,8 +8,12 @@ A purchasing team orders ten tablets. Six arrive today. The team wants to close 
 
 1. Select **Start purchase request**, **Fill example** and **Submit**. The browser now simulates the budget owner.
 2. Enter “Within budget” in **Budget decision** and approve. Select **Record delivery**. Check which two values carried over.
-3. Enter 6 for **Quantity received**. Submit, add “Four outstanding” in **Inspection notes**, then approve.
-4. Open **Source request** and select **Record delivery** again. The existing receipt reopens. The sample allows one receipt per request.
+3. Select **Fill delivery example** for DEL-1 and six tablets. Submit, add “Four outstanding” in **Inspection notes**, then approve.
+4. Choose **Record next delivery → Fill delivery example**. Try five units or reuse DEL-1. Neither can be saved. Use DEL-2 and four units, then submit.
+5. Enter a comment and **Return for changes**. The four in progress are included in the four remaining. Reopen **Source request → Resume delivery** to check that the same draft opens.
+6. Resubmit and approve with inspection notes. Check that all ten are accepted. Open either receipt to review its own history.
+
+Only one receipt can be in progress per request. Earlier records keep their original single-receipt rule. Use **Earlier worksheet** on the home page for previous notes. The exercise does not post inventory, issue payments or close a short shipment.
 
 ## Interview the process owner
 

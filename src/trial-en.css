@@ -40,3 +40,11 @@ dialog.meeting-dialog{width:min(94vw,760px);max-width:94vw;max-height:88vh;overf
 .transfer-panel summary{cursor:pointer;font-weight:600}
 .transfer-panel>div{border-top:1px solid #d1e3d8;padding:10px 0}
 .transfer-panel p{margin:5px 0;white-space:pre-wrap}
+
+.delivery-panel{margin:14px 0;padding:16px;border-radius:18px;background:#eef6ef;color:#194e3d;overflow-wrap:anywhere}
+.delivery-panel progress{display:block;width:100%;height:10px;accent-color:#187555;margin:10px 0}
+.delivery-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;font-size:13px}
+.delivery-stats strong{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.delivery-panel p{font-size:13px;line-height:1.5}
+.delivery-panel button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.delivery-panel>strong{display:block}

@@ -1,3 +1,4 @@
+import {batchContext,deliveryPanel} from './apps-batch-ui.js';
 import {transferPanel} from './apps-links-ui.js';
 import {openMeeting} from './forms-review-ui.js';
 import {countTrial,trialConsent} from './trial-metrics.js';
@@ -10,7 +11,7 @@ import {tableCoordinates,headerNames} from './forms-field-names.mjs';
 import {unzipSync} from './forms-vendor/fflate.js';
 
 const names = new Map(Object.entries({
-  项目名称:'Project name',施工单位:'Contractor',项目资料:'Project details',
+  订购数量:'Quantity ordered',到货单号:'Delivery ID',项目名称:'Project name',施工单位:'Contractor',项目资料:'Project details',
   采购申请单:'Purchase request',收货验收单:'Delivery receipt',申请人:'Requester',预算负责人:'Budget owner',
   收货人:'Receiver',验收人:'Inspector',申请编号:'Request ID',申请物品:'Items requested',预计金额:'Estimated cost',
   审核意见:'Budget decision',来源申请编号:'Request ID',到货物品:'Items received',实收数量:'Quantity received',
@@ -23,7 +24,7 @@ const fields = {
   currentProcess:['Current process','Two separate logs are matched manually by ID.'],
   baseline:['Baseline','Sample past requests and receipts.'],
   outcome:['Expected outcome','Each receipt links to a request revision.'],
-  scope:['Scope','One delivery per request.'],
+  scope:['Scope','Inspect one delivery at a time. Accept it before starting the next.'],
   sources:['Evidence','Fictional interview, item 1.'],
   owner:['Decision owner','Ask the purchasing lead.'],
   deployment:['Network and devices','Confirm office network access.']
@@ -37,7 +38,7 @@ const node = (tag,text,cls) => {
 const status=node('p','','notice'),main=node('main'),nav=node('nav');
 status.setAttribute('role','status');
 let workspace,sample,busy=false,dirty=false;
-const appId='office-purchase';
+const appId='office-batches';
 const app=()=>workspace.applications.find(a=>a.id===appId);
 const save=async change=>{workspace=await commitWorkspace(workspace,change);dirty=false;};
 const leave=()=>!dirty||confirm('Discard unsaved edits?');
@@ -82,18 +83,19 @@ function home(){
     button('Start purchase request',()=>start(),'primary'),button('Import Word form',()=>upload.click()),upload,
     node('p','Local simulation · No sign-in · Use sample data. Saved in this browser only.','fine'));
   const review=node('section');
-  review.append(node('h2','What happens next?'),node('p','The sample allows one receipt per request. Record the rule you need for a second delivery.'),
+  review.append(node('h2','What happens next?'),node('p','Accept six, then register four. Return the second receipt for corrections and see when the balance changes.'),
     button('Review open questions',worksheet),button('Give feedback',()=>openTrialFeedback(true)));
+  if(workspace.applications.some(a=>a.id==='office-purchase'))review.append(button('Earlier worksheet',()=>worksheet('office-purchase')));
   show(hero,review);
-  const records=workspace.cases.filter(r=>r.projectId==='office-pilot' || r.template.id.startsWith('en-word-'));
+  const records=workspace.cases.filter(r=>['office-pilot','batch-pilot'].includes(r.projectId) || r.template.id.startsWith('en-word-'));
   if(records.length)main.append(node('h2','Your records'));
-  for(const r of records)main.append(button([en(r.template.title),r.values.ref||r.id.slice(0,6),stage(r)].join(' · '),()=>edit(r),'row'));
+  for(const r of records)main.append(button([en(r.template.title),r.values.ref||r.id.slice(0,6),r.values.ticket,r.appId==='office-purchase'?'Earlier sample':'',stage(r)].filter(Boolean).join(' · '),()=>edit(r),'row'));
 }
-function worksheet(){
+function worksheet(target=appId){
   const controls={},box=node('section');
   box.append(node('h2','Discovery worksheet'));
   for(const [key,[label,example]] of Object.entries(fields)){
-    const current=app().discovery?.[key]??'';
+    const current=workspace.applications.find(a=>a.id===target).discovery?.[key]??'';
     const [wrap,n]=input(label,current===sample.applications[0].discovery[key]?example:current,'textarea');
     controls[key]={n,current,initial:n.value};box.append(wrap);
   }
@@ -101,15 +103,16 @@ function worksheet(){
     await save(w=>{
       const discovery={version:1};
       for(const [key,{n,current,initial}] of Object.entries(controls))discovery[key]=n.value===initial?current:n.value;
-      w.applications.find(a=>a.id===appId).discovery=discovery;
+      w.applications.find(a=>a.id===target).discovery=discovery;
     });
     countTrial('worksheet');home();status.textContent='Worksheet saved.';
   },'primary'),button('Download notes',()=>download('discovery.txt',Object.entries(controls).map(([k,{n}])=>fields[k][0]+'\n'+n.value).join('\n\n'))));
   show(box);controls.openQuestions.n.focus();
 }
 async function start(source){
-  const result=startProjectCase(workspace,{appId,projectId:'office-pilot',templateId:source?'purchase-receipt':'purchase-request',
-    sourceId:source?.id,relationId:source?'purchase-receiving':undefined});
+  const prefix=source?.appId==='office-purchase'?'purchase-':'batch-';
+  const result=startProjectCase(workspace,{appId:source?.appId??appId,projectId:source?.projectId??'batch-pilot',templateId:prefix+(source?'receipt':'request'),
+    sourceId:source?.id,relationId:source?prefix+'receiving':undefined});
   if(!result.existing)await save(w=>w.cases.unshift(result.record));
   countTrial('procurement');edit(result.record);
 }
@@ -133,6 +136,7 @@ function table(blocks,controls){
   return container;
 }
 function edit(r){
+  const batch=batchContext(r,workspace.cases,true);
   const draft=r.status==='draft',done=r.status==='complete';
   const role=draft?r.submitter:r.template.workflow[r.step]?.role;
   const box=node('section'),controls=new Map();
@@ -146,6 +150,7 @@ function edit(r){
     controls.set(f.id,n);
   }
   box.append(table(r.template.blocks,controls));
+  if(batch)box.append(deliveryPanel(r,batch,node,button,target=>{if(leave())edit(target);},()=>start(batch.order),true));
   if(r.provenance?.length)box.append(transferPanel(r,workspace.cases,node,en,true));
   const [wrap,note]=input('Comment (required to return)');
   async function act(type){
@@ -155,6 +160,10 @@ function edit(r){
       values[id]=n.value;
     }
     if(type==='return'&&!note.value.trim())throw Error('Please explain the return.');
+    if(batch){
+      const proposed={...r,values:{...r.values,...values}};
+      batchContext(proposed,workspace.cases.map(c=>c.id===r.id?proposed:c),true);
+    }
     const next=applyOperation(r,{type,values,role,note:note.value});
     await save(w=>{w.cases[w.cases.findIndex(c=>c.id===r.id)]=next;});
     if(type==='submit')countTrial('submit');
@@ -164,14 +173,20 @@ function edit(r){
   if(!done){
     box.append(wrap,button(draft?'Submit':'Approve',()=>act(draft?'submit':'advance'),'primary'),button('Save draft',()=>act('save')));
     if(!draft&&r.template.workflow[r.step].kind!=='receipt')box.append(button('Return for changes',()=>act('return')));
-    if(draft&&r.template.id==='purchase-request')box.append(button('Fill example',()=>{
-      for(const [id,value] of Object.entries({ref:'PO-104',item:'10 tablets',budget:'2500'}))controls.get(id).value=value;
+    if(draft&&batch&&r.relatedId)box.append(button('Fill delivery example',()=>{
+      const {ticket,received}=batch.order.batchPlan;
+      if(!controls.get(ticket).value)controls.get(ticket).value='DEL-'+batch.deliveries.length;
+      if(!controls.get(received).value)controls.get(received).value=String(Math.min(6,batch.remaining));
+      dirty=true;
+    }));
+    if(draft&&['batch-request','purchase-request'].includes(r.template.id))box.append(button('Fill example',()=>{
+      for(const [id,value] of Object.entries(batch?{ref:'PO-104',item:'Tablets',ordered:'10',budget:'2500'}:{ref:'PO-104',item:'10 tablets',budget:'2500'}))controls.get(id).value=value;
       dirty=true;
     }));
   }else if(r.template.id==='purchase-request')box.append(button('Record delivery',()=>start(r),'primary'));
-  else if(r.appId===appId)box.append(button('Review open questions',worksheet,'primary'));
+  else if([appId,'office-purchase'].includes(r.appId))box.append(button('Review open questions',()=>worksheet(r.appId)));
   else box.append(button('Give feedback',()=>openTrialFeedback(true)));
-  if(r.relatedId)box.append(button('Source request',()=>{if(leave())edit(workspace.cases.find(c=>c.id===r.relatedId));}));
+  if(!batch&&r.relatedId)box.append(button('Source request',()=>{if(leave())edit(workspace.cases.find(c=>c.id===r.relatedId));}));
   if(workspace.templates.some(t=>t.id===r.template.id))
     box.append(button('Workflow review',()=>openMeeting(r.template,workspace,async change=>{workspace=await commitWorkspace(workspace,change);},true,en)));
   box.append(button('Download record',()=>download('saved-record.json',JSON.stringify(r,null,2))));

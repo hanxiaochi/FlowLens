@@ -1,5 +1,6 @@
 import {importSelection} from './forms-import.mjs';
 import {showImportPreview} from './forms-picker.js';
+import {batchContext,deliveryPanel} from './apps-batch-ui.js';
 import {transferPanel} from './apps-links-ui.js';
 import {openMeeting} from './forms-review-ui.js';
 import {tableCoordinates,headerNames,suggestDetailRange} from './forms-field-names.mjs';
@@ -40,7 +41,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
  actions.prepend(button('体验多表应用样例',wrap(async()=>{if(!clean())return;const {applicationDemo}=await import('./apps-demo.mjs');const sample=applicationDemo();const existing=workspace.applications.find(a=>a.id===sample.applications[0].id);if(!existing)await commit(w=>{w.templates.push(...sample.templates);w.applications.push(...sample.applications);w.projects.push(...sample.projects);w.cases.unshift(...sample.cases);});appId=sample.applications[0].id;projectId=workspace.projects.find(p=>p.appId===appId)?.id??'';kind='cases';selected=null;view='forms';draw();countTrial('supervision');say('多表应用已就绪，先从项目台账打开监理指令单。');})));
  const publicDemo = Boolean(document.querySelector('meta[name="flowlens-demo"]'));
  async function openProcurement() {
-   if (!workspace.applications.some(app => app.id === 'office-purchase')) {
+   if (!workspace.applications.some(app => app.id === 'office-batches')) {
      const response = await fetch(new URL('./docs/examples/office-procurement.json', import.meta.url));
      if (!response.ok) throw Error('采购样例暂时无法读取，请稍后重试。');
      const sample = upgradeWorkspace(await response.json());
@@ -48,7 +49,7 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
        for (const key of ['templates', 'applications', 'projects', 'cases']) w[key].push(...sample[key]);
      });
    }
-   appId = 'office-purchase';
+   appId = 'office-batches';
    projectId = workspace.projects.find(project => project.appId === appId)?.id ?? '';
    kind = 'cases'; selected = null; inboxRole = ''; view = 'forms';
    draw(); countTrial('procurement'); say('采购样例已打开。先发起采购申请，预算审核后从申请单登记到货。');
@@ -259,6 +260,18 @@ export async function mountForms(root,{onContext=()=>{},onNavigate=()=>{}}={}){
    const expected=item.status==='draft'?item.submitter:t.workflow[item.step]?.role;const allowed=item.status!=='complete'&&expected===role;
    for(const [type,name] of [['save','保存填写'],[item.status==='draft'?'submit':'advance',item.status==='draft'?'提交办理 →':`${kinds[t.workflow[item.step]?.kind]??'完成'}并继续 →`]]){const b=button(name,wrap(()=>act(type,note.value)),type==='save'?'':'primary');b.disabled=!allowed;inspector.append(b);}
    if(item.status==='active'&&t.workflow[item.step].kind!=='receipt'){const b=button(t.workflow[item.step].returnTo&&t.workflow[item.step].returnTo!=='draft'?'退回上一业务阶段':'退回填报人',wrap(()=>act('return',note.value)));b.disabled=!allowed;inspector.append(b);}
+   const batch=batchContext(item,workspace.cases);
+   if(batch){
+    const order=batch.order;
+    const start=async()=>{
+     if(!clean())return;
+     const relation=workspace.applications.find(a=>a.id===order.appId).relations.find(x=>x.id===order.batchPlan.relationId);
+     const result=startProjectCase(workspace,{appId:order.appId,projectId:order.projectId,templateId:relation.to,sourceId:order.id,relationId:relation.id});
+     if(!result.existing)await commit(w=>w.cases.unshift(result.record));
+     openItem('cases',result.record.id);
+    };
+    inspector.append(deliveryPanel(item,batch,el,(name,fn,cls)=>button(name,wrap(fn),cls),r=>{if(clean())openItem('cases',r.id);},start));
+   }
    const attach=el('input');attach.type='file';attach.hidden=true;attach.setAttribute('aria-label','添加业务附件');attach.onchange=wrap(async()=>{const f=attach.files[0];if(!f)return;if(f.size>10*1024*1024)throw Error('单个附件不能超过 10 MB');const total=workspace.cases.reduce((s,c)=>s+c.attachments.reduce((v,a)=>v+a.size,0),0);if(total+f.size>60*1024*1024)throw Error('当前工作区附件已达 60 MB，请导出备份后另建工作包');const next=attachFile(item,{name:f.name,size:f.size,data:await readData(f)},role);await commit(w=>{w.cases[w.cases.findIndex(c=>c.id===item.id)]=next;});renderInspector();onContext(context());say('附件已保存，表内尚未保存的输入请点击“保存填写”。');});
    const ab=button('＋ 添加照片 / 签署件',()=>attach.click());ab.disabled=!allowed;inspector.append(ab,attach);
    for(const a of item.attachments)inspector.append(button(`↧ ${a.name}`,()=>{const bytes=Uint8Array.from(atob(a.data.split(',')[1]),c=>c.charCodeAt(0));download(a.name,bytes,'application/octet-stream');},'forms-attachment'));

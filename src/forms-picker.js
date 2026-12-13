@@ -93,7 +93,7 @@ export function showImportPreview({templates,reports,app,applications,modal,save
   report.append(el('summary','读取报告 · '+reports.length+' 个文件'));
   for(const line of reports)report.append(el('p',line));
   report.open=reports.some(r=>r.includes('：未导入'));
-  const sample=app&&['demo-supervision','office-purchase'].includes(app.id);
+  const sample=app&&['demo-supervision','office-purchase','office-batches'].includes(app.id);
   const destination=select('导入位置',[['new','新建应用与项目'],['library','仅放入独立表单工作区'],
     ...(app?[['current','加入当前应用 · '+app.name]]:[])]);
   destination.value=sample?'new':app?'current':'library';

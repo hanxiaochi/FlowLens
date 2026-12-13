@@ -14,9 +14,9 @@
 
 ## Ten ordered. Six delivered. Who tracks the other four?
 
-In the [procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en), choose **Start purchase request → Fill example → Submit**. Approve the budget and accept six tablets. Try to log another delivery. The same receipt reopens because the sample allows only one per request.
+In the [procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en), choose **Start purchase request → Fill example → Submit**. Approve the budget and accept six tablets. Choose **Record next delivery** and return the second receipt for changes. Four stay outstanding until you approve the corrected receipt.
 
-> **Ask the team**　Can we close this inspection while keeping the purchase request open?
+> **Ask the team**　If the supplier cancels the last four, who can close the order?
 
 ## From a form to a review
 
