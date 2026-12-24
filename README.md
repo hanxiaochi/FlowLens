@@ -12,6 +12,10 @@
   <a href="README.en.md">English</a>
 </p>
 
+**只想把 Word 表格发给别人填？** [打开一页表](https://hanxiaochi.github.io/FlowLens/word.html) · [直接试填设备借用单](https://hanxiaochi.github.io/FlowLens/word.html?example=1)
+
+选一份带空白格的 `.docx`，下载独立的 HTML 文件。对方用浏览器打开，断网也能填、退回和打印。每次修改后要下载新副本再传递。文件未加密，复核记录仅供沟通。
+
 ## 订了 10 台，只到 6 台。剩下的 4 台谁跟进？
 
 在[办公采购样例](https://hanxiaochi.github.io/FlowLens/?trial=procurement)里，先订 10 台，验收 6 台，再点**登记下一批**。把第二批 4 台退回修改，看看为什么还有 4 台待验。重新提交并验收，余量才归零。

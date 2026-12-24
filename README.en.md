@@ -12,6 +12,10 @@
   <a href="README.md">简体中文</a>
 </p>
 
+**Just need a fillable file?** [Word to offline form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en) · [Try an equipment loan form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=1)
+
+Choose a .docx with empty table cells. Download one HTML file to fill, review and print offline. Send a fresh copy after each edit. Files are unencrypted and review history does not verify identity.
+
 ## Ten ordered. Six delivered. Who tracks the other four?
 
 In the [procurement demo](https://hanxiaochi.github.io/FlowLens/?trial=procurement&lang=en), choose **Start purchase request → Fill example → Submit**. Approve the budget and accept six tablets. Choose **Record next delivery** and return the second receipt for changes. Four stay outstanding until you approve the corrected receipt.
