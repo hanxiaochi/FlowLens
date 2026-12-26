@@ -74,3 +74,18 @@ test('without required fields a single filled cell still suffices',()=>{
   page.type('a','Alex');page.click('Submit for review');
   assert.ok(page.find('In review'));
 });
+
+test('offline rules check real dates, counts and optional decimals',()=>{
+  const data=loan();
+  data.fields.forEach((f,i)=>f.kind=['date','integer','number'][i]);
+  const page=openCopy(data);
+  page.type('a','2027-02-29');page.type('b','0');page.type('c','12kg');
+  page.click('Submit for review');
+  assert.equal(page.focused(),page.find('a'));
+  page.type('a','2028-02-29');page.click('Submit for review');
+  assert.equal(page.focused(),page.find('b'));
+  page.type('b','10');page.click('Submit for review');
+  assert.equal(page.focused(),page.find('c'));
+  page.type('c','-2.5');page.click('Submit for review');
+  assert.ok(page.find('Approve'));
+});

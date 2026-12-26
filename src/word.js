@@ -2,6 +2,7 @@ import {parseWordXML,extractDocumentXML} from './forms-docx.mjs';
 import {tableCoordinates,headerNames} from './forms-field-names.mjs';
 import {unzipSync} from './forms-vendor/fflate.js';
 import {trialConsent,countTrial} from './trial-metrics.js';
+import {mountCollection} from './word-collect-ui.js';
 import {sheet} from './word-sheet.mjs';
 import {openTrialFeedback} from './trial-feedback-ui.js';
 
@@ -20,6 +21,7 @@ if(en){
     privacy:'Use redacted documents. Check images, revisions and complex layouts against the original.'
   }))$(id).textContent=value;
 }
+mountCollection($('collection'),en);
 const leave=()=>!window.onbeforeunload||confirm(t('放弃未下载的修改？','Discard unsaved changes?'));
 function show(xml,name){
   const parsed=parseWordXML(xml,{name});
@@ -31,11 +33,12 @@ function show(xml,name){
   picker.id='picker';picker.setAttribute('aria-label',t('选择表单','Choose form'));
   for(const [i,form] of forms.entries()){
     picker.add(new Option((i+1)+' · '+form.title+' ('+form.fields.length+')',i));
+    const byId=new Map(form.fields.map(f=>[f.id,f]));
     for(const b of form.blocks.filter(x=>x.type==='table')){
       const grid=tableCoordinates(b);
-      const first=grid.findIndex(row=>row.some(({cell})=>form.fields.some(f=>f.id===cell.id)));
+      const first=grid.findIndex(row=>row.some(({cell})=>byId.has(cell.id)));
       if(first>0)for(const c of headerNames(grid,form.fields,first-1,grid.length-1)){
-        if(c.suggested)form.fields.find(f=>f.id===c.id).label=en?c.name.split(' · 第')[0]+' '+c.row:c.name;
+        if(c.suggested)byId.get(c.id).label=en?c.name.split(' · 第')[0]+' '+c.row:c.name;
       }
     }
     for(const f of form.fields){

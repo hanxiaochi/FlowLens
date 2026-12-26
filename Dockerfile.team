@@ -1,7 +1,7 @@
 FROM node:24-bookworm-slim
 WORKDIR /app
 COPY --chown=node:node team-server.mjs ./
-COPY --chown=node:node src/forms-store.mjs src/forms-model.mjs src/forms-schema.mjs src/forms-rules.mjs src/forms-print.mjs src/forms.css src/forms-detail-ui.js src/apps-model.mjs src/apps-requirements.mjs src/apps-scenarios.mjs src/forms-acceptance.mjs ./src/
+COPY --chown=node:node src/workbook.mjs src/forms-store.mjs src/forms-model.mjs src/forms-schema.mjs src/forms-rules.mjs src/forms-print.mjs src/forms.css src/forms-detail-ui.js src/apps-model.mjs src/apps-requirements.mjs src/apps-scenarios.mjs src/forms-acceptance.mjs ./src/
 COPY --chown=node:node src/team/team-store.mjs src/team/team-definition-diff.mjs src/team/team-csv-import.mjs src/team/team-read-model.mjs src/team/team-attachments.mjs src/team/team-project-export.mjs src/team/team-project-review.mjs src/team/team-ledger-export.mjs src/team/team-project-check.mjs src/team/team-project-restore.mjs src/team/team-ui.js src/team/team-http.mjs src/team/team-recovery.mjs src/team/team-drafts.mjs src/team/team-delivery.mjs src/team/team.html src/team/team.css ./src/team/
 COPY --chown=node:node src/team/team-vendor/fflate.mjs src/team/team-vendor/FFLATE-LICENSE.txt ./src/team/team-vendor/
 COPY --chown=node:node scripts/team-admin.mjs ./scripts/team-admin.mjs

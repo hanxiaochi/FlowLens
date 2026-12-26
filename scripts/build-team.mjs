@@ -14,6 +14,7 @@ const files = [
   'src/team/team-project-export.mjs',
   'src/team/team-project-review.mjs',
   'src/team/team-ledger-export.mjs',
+  'src/workbook.mjs',
   'src/team/team-project-check.mjs',
   'src/team/team-project-restore.mjs',
   'src/team/team-vendor/fflate.mjs',
