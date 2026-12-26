@@ -1,3 +1,17 @@
+// Kept self-contained for downloaded copies and the return-file reader.
+export function cellIssue(f){
+  const value=f.value.trim();
+  if(!value)return f.required?'missing':'';
+  if(f.kind==='number'&&!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value))return 'number';
+  if(f.kind==='integer'&&!/^[1-9]\d*$/.test(value))return 'integer';
+  if(f.kind==='date'){
+    const date=new Date(value+'T00:00:00Z');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith('0000')||
+       !Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)return 'date';
+  }
+  return '';
+}
+
 // This renderer travels with the exported file. Keep it independent of imports and network services.
 export function sheet(root,data,author=false){
   const en=data.en;
@@ -22,6 +36,12 @@ export function sheet(root,data,author=false){
   .sheet textarea{font:inherit;color:inherit;width:100%;box-sizing:border-box;border:1px solid #8dbdad;background:#f0faf5;min-width:116px;border-radius:7px;padding:6px;resize:vertical}
   .sheet button{font:inherit;background:#155648;color:white;border:none;cursor:pointer;padding:10px 16px;border-radius:30px;margin:6px 6px 6px 0}
   .sheet button.light{color:#174e43;background:#e6f1eb}.sheet .print{display:none}.sheet .stage{display:inline-block;background:#edfc98;border-radius:20px;padding:4px 14px}
+  .sheet .grid{table-layout:fixed;min-width:var(--sheet-width)}
+  .sheet .flag select{width:100%;min-width:0;font:inherit;padding:3px}
+  .sheet .grid textarea{min-width:0}
+  .sheet .spacer{border:none}
+  .sheet .strong{font-weight:700}
+  .sheet .filled{background:#f6f8f6}
   .sheet .checks{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0}
   .sheet .checks button{font-size:14px;padding:7px 14px;margin:0}
   .sheet .checks strong,.sheet .flag{color:#11634e;font-size:14px}
@@ -32,7 +52,8 @@ export function sheet(root,data,author=false){
   .sheet .problem{color:#a63418;font-size:14px;font-weight:600}
   .sheet .returned{border-left:4px solid #bf6a22;background:#fff5e9;padding:10px}
   @media screen and (max-width:620px){
-    .sheet .pairs,.sheet .pairs>tbody{display:block}
+    .sheet .pairs,.sheet .pairs>tbody{display:block;min-width:0}
+    .sheet .pairs colgroup{display:none}
     .sheet .pairs>tbody>tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
     .sheet .pairs>tbody>tr>td{min-width:0;display:grid;align-content:center;border-width:0 1px 1px 0}
     .sheet .pairs>tbody>tr>td:nth-child(odd){background:#f3f8f4;border-left-width:1px}
@@ -40,25 +61,32 @@ export function sheet(root,data,author=false){
     .sheet .pairs textarea{min-width:0}
   }
   @media print{body{background:white;margin:0}header,footer,#drop,#status,#picker,.sheet textarea,.sheet button,.sheet .hint{display:none!important}
-  .sheet .wrap{overflow:visible}.sheet .print{display:block}.sheet{padding:0;font-size:10pt}.sheet tr{break-inside:avoid}.sheet table{table-layout:fixed}main{width:100%}}`);
+  .sheet .wrap{overflow:visible}.sheet .grid{min-width:0}.sheet .print{display:block}.sheet{padding:0;font-size:10pt}.sheet tr{break-inside:avoid}.sheet table{table-layout:fixed}main{width:100%}}`);
   root.className='sheet';
   const stages=[t('填写中','Draft'),t('待复核','In review'),t('已复核','Reviewed')];
   const fields=new Map(data.fields.map(f=>[f.id,f]));
   let required=data.fields.filter(f=>f.required);
+  const types={text:t('文本','Text'),number:t('数字','Number'),integer:t('正整数','Positive integer'),date:t('日期','Date')};
+  const errors={missing:t('请补填','Please complete this field'),number:t('请填数字，例如 3.5','Enter a number, e.g. 3.5'),
+    integer:t('请填正整数，例如 12','Enter a positive integer, e.g. 12'),date:t('请填有效日期，例如 2026-03-15','Use a valid date, e.g. 2026-03-15')};
   const inputs=new Map();
   let configuring=false,checked=false;
   const summary=el('strong'),jump=btn('',()=>check(true),'light');
   summary.setAttribute('role','status');
   function check(focus=false){
     if(focus)checked=true;
-    const missing=required.filter(f=>!f.value.trim());
-    summary.textContent=t('必填已完成 ','Required fields completed ')+(required.length-missing.length)+' / '+required.length;
+    const missing=data.fields.filter(f=>cellIssue(f));
+    const blanks=required.filter(f=>!f.value.trim()).length;
+    const wrong=missing.length-blanks;
+    summary.textContent=t('必填已完成 ','Required fields completed ')+(required.length-blanks)+' / '+required.length+(wrong?t(' · 格式错误 ',' · Invalid format ')+wrong:'');
     jump.hidden=!missing.length;
-    jump.textContent=t('定位漏填项','Find missing field')+' ('+missing.length+')';
+    jump.textContent=(wrong?t('定位问题','Find issue'):t('定位漏填项','Find missing field'))+' ('+missing.length+')';
     if(checked){
-      for(const f of required){
+      for(const f of data.fields){
+        if(!f.required&&!f.kind)continue;
         const {input,error}=inputs.get(f);
-        const invalid=!f.value.trim();
+        const issue=cellIssue(f),invalid=!!issue;
+        error.textContent=errors[issue]||'';
         input.setAttribute('aria-invalid',String(invalid));
         error.hidden=!invalid;
       }
@@ -75,6 +103,7 @@ export function sheet(root,data,author=false){
       if(block.type==='paragraph'){
         const p=el('p',block.text);
         if(['center','right'].includes(block.align))p.style.textAlign=block.align;
+        if(block.bold)p.className='strong';
         parent.append(p);
         continue;
       }
@@ -83,10 +112,23 @@ export function sheet(root,data,author=false){
         cell.colspan===1&&cell.rowspan===1&&!cell.blocks.some(b=>b.type==='table')&&
         (i%2?fields.has(cell.id):cell.text.trim()&&!fields.has(cell.id))));
       const table=el('table',null,pairs?'pairs':'');
+      // Word grid units are twips. Preserve fine subdivisions used by merged cells.
+      const grid=block.grid??[];
+      if(grid.length&&grid.every(v=>Number.isFinite(v)&&v>0)){
+        const total=grid.reduce((sum,v)=>sum+v,0);
+        const cols=el('colgroup');
+        for(const width of grid){
+          const col=el('col');col.style.width=width/total*100+'%';cols.append(col);
+        }
+        table.append(cols);
+        table.className=pairs?'grid pairs':'grid';
+        table.style.setProperty('--sheet-width',Math.min(2200,Math.round(total/15))+'px');
+      }
       for(const row of block.rows){
         const tr=table.insertRow();
         for(const cell of row){
           const td=tr.insertCell();
+          if(cell.spacer)td.className='spacer';
           td.colSpan=cell.colspan;td.rowSpan=cell.rowspan;
           renderBlocks(td,cell.blocks);
           const f=fields.get(cell.id);
@@ -107,18 +149,36 @@ export function sheet(root,data,author=false){
               markDirty();check();
             };
             label.append(box,t('必填','Required'));td.append(label);
+            const format=el('select'),holder=el('div',null,'flag hint');
+            format.setAttribute('aria-label',t('格式 ','Format ')+f.label);
+            for(const [key,name] of Object.entries(types))format.add(new Option(name,key));
+            format.value=f.kind||'text';
+            format.onchange=()=>{
+              if(format.value==='text')delete f.kind;
+              else f.kind=format.value;
+              markDirty();check();
+            };
+            holder.append(format);td.append(holder);
           }else if(f.required){
             td.append(el('strong',t('* 必填','* Required'),'flag hint'));
           }
+          if(!configuring&&f.kind)td.append(el('small',f.kind==='date'?' YYYY-MM-DD':' '+types[f.kind],'flag hint'));
           input.required=!!f.required;
           const error=el('span',t('请补填','Please complete this field'),'problem hint');
           error.hidden=true;
-          if(f.required){
+          if(f.required||f.kind){
             error.id='missing-'+f.id;
             input.setAttribute('aria-describedby',error.id);
           }
           inputs.set(f,{input,error});
-          input.oninput=()=>{printed.textContent=f.value=input.value;markDirty();if(f.required)check();};
+          // Keep multi-line answers legible after a copy is reopened for review.
+          const resize=()=>{
+            input.style.height='auto';
+            if(input.scrollHeight)input.style.height=Math.min(400,input.scrollHeight+4)+'px';
+          };
+          input.oninput=()=>{printed.textContent=f.value=input.value;resize();markDirty();if(f.required||f.kind)check();};
+          if(input.readOnly)input.className='filled';
+          if(input.value&&typeof requestAnimationFrame==='function')requestAnimationFrame(resize);
           td.append(input,printed,error);
         }
       }
@@ -147,6 +207,7 @@ export function sheet(root,data,author=false){
       info.textContent=t('请先填写至少一格。','Fill at least one field first.');return;
     }
     if(stage===0&&!note.value.trim()){note.focus();info.textContent=t('请写明退回原因。','Explain what needs changing.');return;}
+    if(stage===1&&!data.events.length&&globalThis.crypto?.randomUUID)data.responseId=globalThis.crypto.randomUUID();
     data.events.push([new Date().toISOString(),stages[data.stage]+' → '+stages[stage],note.value]);
     note.value='';data.note='';data.stage=stage;draw();markDirty();
     info.textContent=t('状态已变更，请下载新副本。','Stage updated. Download a new copy.');
@@ -164,10 +225,11 @@ export function sheet(root,data,author=false){
         },configuring?'':'light');
         checks.append(toggle);
       }
-      if(configuring||required.length)checks.append(summary);
-      if(!configuring&&required.length)checks.append(jump);
+      const rules=required.length||data.fields.some(f=>f.kind);
+      if(configuring||rules)checks.append(summary);
+      if(!configuring&&rules)checks.append(jump);
       if(checks.childElementCount)root.insertBefore(checks,wrap);
-      if(configuring)root.insertBefore(el('p',t('勾选不能漏填的格子。下载的副本会保留这些要求。','Check the cells that must be filled. Downloaded copies keep these rules.'),'hint'),wrap);
+      if(configuring)root.insertBefore(el('p',t('勾选必填格，或给某格指定格式。选填格留空也能提交。编号、电话请保留文本格式。','Mark required cells or choose a format. Optional cells can stay blank. Keep IDs and phone numbers as text.'),'hint'),wrap);
       if(data.events.length)root.insertBefore(el('p',t('退回原因 · ','Returned for changes · ')+data.events.at(-1)[2],'returned hint'),wrap);
     }
     const first=data.blocks[0];
@@ -193,5 +255,5 @@ export function offlineFile(data,renderer=sheet){
   // Only JSON crosses into the script. Never interpolate Word text into markup.
   const json=JSON.stringify(data).replaceAll('<','\\u003c');
   return '<!doctype html><html lang="'+(data.en?'en':'zh-CN')+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowLens · Offline form</title><body style="max-width:1050px;margin:20px auto"><main></main><script>\n'+
-    offlineFile.toString()+'\n'+renderer.toString()+'\nsheet(document.querySelector("main"),'+json+');<\/script></body></html>';
+    cellIssue.toString()+'\n'+offlineFile.toString()+'\n'+renderer.toString()+'\nsheet(document.querySelector("main"),'+json+');<\/script></body></html>';
 }
