@@ -14,7 +14,7 @@
 
 **Just need a fillable file?** [Word to offline form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en) · [Try an equipment loan form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=1)
 
-Choose a .docx with empty table cells. Download one HTML file to fill, review and print offline. Send a fresh copy after each edit. Files are unencrypted and review history does not verify identity.
+Choose a .docx with empty table cells. Select **Set required fields** to flag essential cells. Submission jumps to the first missing entry. Download one HTML file to fill, review and print offline. Send a fresh copy after each edit. Files are unencrypted and review history does not verify identity.
 
 ## Ten ordered. Six delivered. Who tracks the other four?
 

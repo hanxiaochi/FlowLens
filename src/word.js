@@ -49,7 +49,7 @@ function show(xml,name){
     const form=forms[picker.selectedIndex];
     $('status').textContent=(en?form.fields.length+' editable cells. Review before sharing.':'识别出 '+form.fields.length+' 个填写区，分享前请核对。')+
       (parsed.warnings.length?t(' 原文有图片、修订或特殊元素，可能缺失。',' Some drawings, revisions or special elements may be missing.'):'');
-    sheet(area,form.state??={en,title:form.title,blocks:form.blocks,fields:form.fields,events:[],stage:0});
+    sheet(area,form.state??={en,title:form.title,blocks:form.blocks,fields:form.fields,events:[],stage:0},true);
   };
   picker.onchange=()=>{if(window.onbeforeunload){alert(t('请先下载当前表单。','Download the current form first.'));picker.value=picker.dataset.prev;return;}picker.dataset.prev=picker.value;draw();};
   picker.dataset.prev='0';
