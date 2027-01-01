@@ -12,6 +12,8 @@
   <a href="README.md">简体中文</a>
 </p>
 
+**On site?** [Try a voice report](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=site). Say the field names and values, check the suggestions and copy a message for your crew. You can also try the example without a microphone. Your browser or keyboard may process speech online. Avoid sensitive details.
+
 **Just need a fillable file?** [Word to offline form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en) · [Try an equipment loan form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=1)
 
 Choose a .docx with empty table cells. Select **Set required fields** to require a name, check that quantities are positive integers or validate dates. Download the HTML file to fill, review and print offline. Send a fresh copy after each edit.

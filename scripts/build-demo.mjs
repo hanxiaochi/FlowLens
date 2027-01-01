@@ -7,7 +7,7 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const out=resolve(root,'dist');await mkdir(out,{recursive:true});
 const files = new Map([
   ...browserAssets,
-  ...['word.html','word.css','word.js','word-sheet.mjs','word-collect.mjs','word-collect-ui.js','workbook.mjs'].map(name=>[name,'src/'+name]),
+  ...['word.html','word.css','word.js','word-sheet.mjs','word-voice.mjs','word-dictation.mjs','word-collect.mjs','word-collect-ui.js','workbook.mjs'].map(name=>[name,'src/'+name]),
   ['trial-en.js','src/trial-en.js'],
   ['trial-en.css','src/trial-en.css'],
   ['docs/examples/office-procurement.json','docs/examples/office-procurement.json']
