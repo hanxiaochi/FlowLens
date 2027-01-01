@@ -15,3 +15,11 @@
 .response-scroll strong,#collection [role=alert]{color:#923b20}
 .response-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
 @media print{#collection{display:none}}
+
+#site-link{font-weight:600;text-underline-offset:5px}
+.site-page #drop,.site-page #collection,.site-page #status,.site-page nav a:last-child{display:none}
+.site-page header,.site-page main{max-width:680px}
+.site-page header{padding:15px 5px}
+.site-page nav a,.site-page header>a{font-weight:600;text-decoration:none}
+.site-page footer{font-size:14px;margin-top:16px}
+.site-page .sheet{padding:clamp(12px,3vw,24px)}

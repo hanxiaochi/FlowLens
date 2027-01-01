@@ -21,6 +21,10 @@ if(en){
     privacy:'Use redacted documents. Check images, revisions and complex layouts against the original.'
   }))$(id).textContent=value;
 }
+if(en){
+  $('site-link').textContent='On site? Try voice input →';
+  $('site-link').href='?example=site&lang=en';
+}
 mountCollection($('collection'),en);
 const leave=()=>!window.onbeforeunload||confirm(t('放弃未下载的修改？','Discard unsaved changes?'));
 function show(xml,name){
@@ -85,4 +89,28 @@ $('feedback').onclick=()=>openTrialFeedback(en);
 document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over');};
 document.ondragleave=()=>$('drop').classList.remove('over');
 document.ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');load(e.dataTransfer.files[0]);};
-if(new URLSearchParams(location.search).get('example')==='1')example();
+// Short field form for a link shared in a work group. No Word upload needed.
+function siteForm(){
+  const title=t('现场整改记录','Site issue report');
+  document.title=title+' · '+$('brand').textContent;
+  document.body.classList.add('site-page');
+  $('lang').href+='&example=site';
+  $('privacy').textContent=t('请先到安全处操作。关闭前记得复制消息或下载副本。','Move somewhere safe before using the form. Copy the message or download your work before closing.');
+  const home=document.createElement('a');
+  home.href=en?'?lang=en':'word.html';
+  home.textContent=t('‹ 一页表','‹ OnePage');
+  document.querySelector('header b').replaceWith(home);
+  document.ondrop=document.ondragover=document.ondragleave=null;
+  const fields=(en?['Location','Issue','Quantity','Assigned to','Deadline']:['位置','问题','数量','负责人','整改期限'])
+    .map((label,i)=>({id:'v'+i,label,value:'',required:i<2,...(i===2?{kind:'integer'}:{})}));
+  const rows=fields.map((f,i)=>[
+    {id:'k'+i,text:f.label,colspan:1,rowspan:1,blocks:[{type:'paragraph',text:f.label}]},
+    {id:f.id,text:'',colspan:1,rowspan:1,blocks:[]}
+  ]);
+  const area=document.createElement('article');
+  $('result').replaceChildren(area);
+  sheet(area,{en,mode:'site',title,blocks:[{type:'table',rows,grid:[30,70]}],fields,events:[],stage:0});
+}
+const entry=new URLSearchParams(location.search).get('example');
+if(entry==='site')siteForm();
+else if(entry==='1')example();
