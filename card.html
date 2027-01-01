@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6ee">
+<meta name="referrer" content="no-referrer">
+<title>整改随手拍 · 一张图发到工作群</title>
+<meta name="description" content="拍张现场照片，说说哪里要改，做成一张带位置、负责人和期限的图片。免注册，照片在本机处理。">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#173c35;--green:#104b3f;--lime:#e0f68a;--soft:#e7eee4;--muted:#4a645e;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f5f6ee}
+body{margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));max-width:584px}
+button,textarea,input{font:inherit;color:inherit}
+button{border:0;background:transparent;min-height:46px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:16px;cursor:pointer;touch-action:manipulation;font-weight:650}
+button:disabled{cursor:default;opacity:.54}
+button:not(:disabled):active{transform:scale(.98)}
+:focus-visible{outline:3px solid #df702c;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px}
+h2{font-size:20px}
+header,.row,.brand,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:0 0 12px}
+#example,#edit{font-size:15px;padding-inline:8px;gap:4px}
+.brand>svg{height:38px;width:38px}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scene{position:relative;border-radius:22px;background:#e4ece6;overflow:hidden}
+#pick{display:flex;position:relative;width:100%;height:clamp(152px,24vh,214px);justify-content:flex-start;text-align:left;isolation:isolate;color:var(--ink);padding:0 clamp(18px,5vw,28px)}
+#art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#snap{position:absolute;left:clamp(16px,5vw,28px);bottom:9px;background:#fff;border-radius:24px;font-size:15px;padding:6px 14px}
+#pick.direct{align-items:flex-start;padding-top:clamp(12px,2vh,25px)}
+#pick.direct .camera{margin:0 0 6px}
+#pick.direct small{display:none}
+#pick:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(96deg,#e2f0df 2%,#e2f0dfee 25%,#e2f0dfb8 44%,transparent 74%)}
+.camera{background:#fff;border-radius:17px;width:49px;height:45px;display:grid;place-items:center;margin-bottom:10px;box-shadow:0 3px 9px #214e4020}
+.camera svg{width:27px;height:27px}
+b{display:block;font-size:19px}
+small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+#image{display:block;width:100%;max-height:34vh;object-fit:contain;background:#172d28}
+#photo-tools{background:white;padding:2px 10px}
+#remove{color:#9e3d24}
+.input{margin-top:12px;background:white;border-radius:22px;padding:14px;box-shadow:0 3px 12px #21362b06}
+.main{width:100%;background:var(--green);color:white;min-height:58px;font-size:19px}
+#mic{background:var(--lime);color:var(--ink);width:100%;min-height:62px;font-size:19px}
+#mic.listening{background:#ffdbca;color:#8c2811}
+#cancel{margin-left:6px}
+#words{border:0;resize:vertical;background:#f6f8f4;display:block;min-height:108px;width:100%;padding:12px;margin:12px 0 0;border-radius:13px;font-size:17px;line-height:1.6}
+#words::placeholder{color:#687d73}
+#count{font-size:13px;white-space:nowrap}
+.bar{padding:6px 4px 0;align-items:baseline}
+#status,#error,#photo-error{color:#903a1b;font-size:15px}
+#result-title:focus{outline:none}
+#photo-error:not(:empty){padding:8px 4px}
+#retain{color:#165e4b;background:#dce6db}
+#error:not(:empty){padding:10px 5px}
+#status:empty{opacity:0}
+.check{display:flex;gap:8px;align-items:center;min-height:50px;padding:4px 6px;cursor:pointer;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0;flex-shrink:0}
+#tags{border-bottom:1px solid #d9e2d5;padding-top:5px}
+#tag-text{overflow-wrap:anywhere}
+#clear{font-size:14px;color:var(--muted);font-weight:500}
+footer{text-align:center;padding:12px 6px;font-size:13px;color:var(--muted)}
+footer p{margin-top:4px}
+#output{display:block;width:100%;height:auto;box-shadow:0 2px 10px #19362c14;border-radius:17px;-webkit-touch-callout:default}
+#result .row{padding:0 0 10px}
+#caption{padding:12px 2px;text-align:center;font-size:15px}
+.controls{position:sticky;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#f5f6ee}
+.controls button{flex:1;min-height:52px}
+#save{background:var(--lime);font-size:18px}
+#share{background:var(--green);color:white}
+#retry{display:block;width:100%;text-align:center}
+@media(min-width:768px){body{padding-top:clamp(18px,5vh,64px)}.input{padding:19px}header{margin-bottom:19px}}
+@media(max-width:359px){body{padding-inline:10px}h1{font-size:20px}.brand>svg{width:33px}#mic{font-size:17px}.check{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="13" fill="#104b3f"/>
+    <path d="M8 25v-3a12 12 0 0 1 24 0v3" fill="#e0f68a"/>
+    <path d="M16 18 15 9h10l-1 9M8 24h24" stroke="#104b3f" stroke-width="2" stroke-linejoin="round" fill="#e0f68a"/>
+    <rect x="6" y="25" width="28" height="4" rx="2" fill="#e0f68a"/>
+  </svg><h1>整改随手拍</h1></div>
+  <button id="example">看个例子<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button id="edit" hidden>‹ 返回修改</button>
+</header>
+<main>
+<section id="form" aria-label="制作整改图">
+  <input type="file" id="photo" accept="image/*" hidden>
+  <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <div class="scene">
+    <button id="pick">
+      <svg id="art" xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9dfd4"/><stop offset="1" stop-color="#f0f2d6"/></linearGradient>
+          <pattern id="floors" width="74" height="65" patternUnits="userSpaceOnUse"><rect width="74" height="65" fill="#529182"/><path d="M0 0h74v15H0zM5 0h10v65H5z" fill="#8fbaa2"/><path d="M15 15h59v7H15" fill="#346d64"/></pattern>
+          <pattern id="rail" width="74" height="23" patternUnits="userSpaceOnUse"><rect width="74" height="23" fill="#fff4dc"/><path d="M0 0h37v23H0z" fill="#eb7440"/></pattern>
+        </defs>
+        <rect width="960" height="480" fill="url(#sky)"/>
+        <circle cx="727" cy="178" r="111" fill="#ffedaf"/>
+        <path fill="#eff6e7" d="M306 131a37 37 0 0 1 48-30 48 48 0 0 1 94 6 29 29 0 0 1 37 24zM788 77q12-27 32-18 20-49 66-4 23-4 37 22z"/>
+        <path fill="#9ec4b2" d="M0 292h201v-58h87v66h26V202h107v67h80v40h36V179h69v141h108v-52h100v160H0"/>
+        <g stroke="#508577" fill="none" stroke-linecap="round"><path d="M528 308V68h26v240M410 86h372v17H410zM528 114l26 25-26 26 26 26-26 26 26 26M535 85V32h12v53M427 85l114-52 184 52" stroke-width="6"/><path d="M687 104v86q0 17 10 9" stroke-width="4"/></g>
+        <path fill="#508577" d="M411 104h57v19h-57zm130 0h54v34h-54z"/>
+        <path fill="url(#floors)" d="M760 390V130h200v260zM67 438V195h157v243"/>
+        <path stroke="#386c60" stroke-width="4" d="M771 130v-25m7 25v-25m69 25v-25m7 25v-25m69 25v-25m7 25v-25"/>
+        <path fill="#38685e" d="m0 364 960-21v137H0z"/>
+        <path fill="#a0b6a8" d="m0 366 960-10v124H0z"/>
+        <path fill="#bed0ba" d="m211 405 749-32v107H0z"/>
+        <path fill="url(#rail)" d="M0 242h582v19H0zm0 73h582v18H0zM858 242h102v19H858zm0 73h102v18H858z"/>
+        <g transform="rotate(13 595 273)" fill="url(#rail)"><path d="M591 254h265v20H591zm0 60h248v19H591z"/></g>
+        <path stroke="#24534e" stroke-width="19" stroke-linecap="round" d="M145 234v153m225-153v153m212-153v153m278-153v153"/>
+        <g fill="#eb7440"><path d="M627 425h72l-26-111h-19zM738 452h86l-33-139h-19z"/><path d="M613 423h100v14H613zm111 25h115v16H724z" fill="#1a4944"/><path d="m641 367 44 0 5 22h-54zm113 18h54l6 27h-66z" fill="#fff5d6"/></g>
+      </svg>
+      <span><span class="camera"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <b id="photo-title">拍照或选照片</b><small>没照片也能用</small></span>
+    </button>
+    <button id="snap" hidden>从相册选择</button>
+    <img id="image" hidden alt="选中的现场照片">
+    <div id="photo-tools" class="row" hidden><button id="replace">换一张</button><button id="remove">移除照片</button></div>
+  </div>
+  <p role="alert" id="photo-error"></p>
+  <button id="retain" hidden>继续用原来的照片</button>
+  <div class="input">
+    <div class="row"><button id="mic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg><span id="mic-label">点一下，说现场情况</span></button><button id="cancel" hidden>取消</button></div>
+    <textarea id="words" rows="3" aria-label="现场情况" placeholder="比如：三号楼二层，临边护栏松了两处，让木工班明天下午五点前修好。"></textarea>
+    <div class="bar"><span id="status" role="status"></span><span id="count">0 / 200</span></div>
+    <label class="check" id="tags" hidden><input type="checkbox" id="useTags" checked><span id="tag-text"></span></label>
+  </div>
+  <div class="row"><label class="check"><input id="reply" type="checkbox" checked>提醒对方整改后回传照片</label><button id="clear">清空</button></div>
+  <button id="make" class="main">生成整改图<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <footer>照片和文字在本机合成，不上传到本站。<p>浏览器或输入法可能联网识别语音，请避开敏感信息。</p></footer>
+</section>
+<section id="result" hidden>
+  <div class="row"><h2 id="result-title" tabindex="-1">核对后再发群</h2><small id="hint">长按图片也能保存</small></div>
+  <img id="output" alt="生成的整改图">
+  <p id="caption"></p>
+  <div class="controls"><button id="save">保存图片</button><button id="share" hidden>分享图片</button></div>
+  <button id="retry">再做一张</button>
+</section>
+<p role="alert" id="error"></p>
+<noscript>请在支持 JavaScript 的浏览器打开。</noscript>
+</main>
+<script>
+function suggestFields(text,fields,now=new Date()){
+  if(typeof text!=='string'||!text.trim()||text.length>4096)return [];
+  const names=new Map(),proposed=new Map();
+  for(const f of fields){
+    if(!f?.id||typeof f.label!=='string'||f.label.length>128)continue;
+    const key=f.label.replace(/\s*·\s*(?:\d+|第\d+行(?:第\d+列)?)\s*$/u,'')
+      .replace(/[：:\s]+$/u,'').trim().toLowerCase();
+    if(!key||key.length>80||/^(填写区|field) \d+$/i.test(key))continue;
+    names.set(key,names.has(key)?null:f);
+  }
+  const site=['位置','问题','数量','负责人','整改期限'].every(k=>names.get(k));
+  function quantity(raw){
+    const n=raw.replace(/\s*[台处件个套根本组把只箱张道块座辆条]$/u,'').trim();
+    if(/^[1-9]\d*$/.test(n))return n;
+    if(n==='两')return '2';
+    const digits='零一二三四五六七八九';
+    if(n.length===1&&digits.indexOf(n)>0)return String(digits.indexOf(n));
+    const m=n.match(/^([一二三四五六七八九]?)十([一二三四五六七八九]?)$/u);
+    return m?String(10*digits.indexOf(m[1]||'一')+digits.indexOf(m[2]||'零')):'';
+  }
+  function put(key,raw){
+    const field=names.get(key);
+    if(!field)return;
+    let value=raw.trim();
+    if(key==='数量'||key==='quantity')value=quantity(value);
+    if(key==='负责人'&&/(?:谁|无人|没人|不知|未定|未指定|未明确|不清楚|待定|确认|暂未|没有|暂时)/u.test(value))value='';
+    if(field.kind==='date'){
+      const days=['今天','明天','后天'].indexOf(value);
+      if(days>=0){
+        const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+days);
+        value=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+      }
+      const date=new Date(value+'T00:00:00Z');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==value)value='';
+    }
+    // Treat corrections and repeated statements as ambiguous, even if the last one parses.
+    proposed.set(field.id,proposed.has(field.id)?'':value);
+  }
+  function siteClause(s){
+    s=s.replace(/(\d)\s+(?=[号层楼处月日点])/gu,'$1').replace(/(号楼|栋|层)\s+/gu,'$1');
+    const location=s.match(/^(?:位于|在)?([A-Za-z\d一二三四五六七八九十百]+(?:号楼|号栋|栋|幢)(?:[零一二三四五六七八九十百两\d]+[层楼])?(?:[东南西北]侧|楼梯口)?)/u);
+    if(location){put('位置',location[1]);s=s.slice(location[0].length);}
+    const due=s.match(/((?:今天|明天|后天|今晚|(?:本|下)?(?:周|星期)[一二三四五六日天]|\d{1,2}月\d{1,2}[日号])(?:早上|上午|中午|下午|晚上)?(?:[一二三四五六七八九十两\d]{1,3}点半?|\d{1,2}:\d{2})?(?:之?前)?)\s*(?:整改完成|整改|修好|修完|修一下|完成|处理好|处理一下|处理|搞定)?$/u);
+    if(due){put('整改期限',due[1]);s=s.slice(0,due.index).trim();}
+    const owner=s.match(/(?:让|请|叫|通知|由|交给|安排)([\u4e00-\u9fff]{1,6}?(?:班组|班|师傅|工长|组|队|经理|工)|[老小][\u4e00-\u9fff])(?:负责)?$/u)
+      ||s.match(/^([\u4e00-\u9fff]{2,6})负责$/u);
+    if(owner){put('负责人',owner[1]);s=s.slice(0,owner.index).trim();}
+    if(!/(松|损|坏|漏|裂|破|缺|变形|歪|断|脱|堵|渗|沉|积水|未安装|生锈|掉落)/u.test(s))return;
+    // Keep uncertainty and ranges in the description instead of guessing a number.
+    const prefix=s.match(/^(?:发现|有|发现有)?([零一二三四五六七八九十百两\d]+处)(?=.+)/u);
+    if(prefix&&quantity(prefix[1])){
+      put('数量',prefix[1]);
+      s=s.slice(prefix[0].length).trim();
+    }
+    const count=s.match(/(?:松动|松|损坏|坏|破损|裂缝|开裂|缺失|渗水|漏水|脱落|变形|生锈)(?:了|有)?\s*([零一二三四五六七八九十百两\d]+处)$/u);
+    if(count&&quantity(count[1])){
+      put('数量',count[1]);
+      s=s.slice(0,-count[1].length).trim().replace(/有$/u,'');
+    }
+    put('问题',s);
+  }
+  // Match literal labels, longest first, including punctuation-free transcripts.
+  const keys=[...names.keys()].sort((a,b)=>b.length-a.length);
+  // Do not split a thousands separator into a smaller count or amount.
+  const clauses=text.replace(/[,，]/g,(c,i)=>/\d/.test(text[i-1])&&/\d/.test(text[i+1])?c:'。');
+  for(const part of clauses.split(/[。；;、！!？?\n]+/u)){
+    const s=part.trim().replace(/\.$/,'');
+    if(!s)continue;
+    const lower=s.toLowerCase();
+    const at=i=>keys.find(k=>lower.startsWith(k,i)&&
+      !(/[a-z]$/.test(k)&&/[a-z]/.test(lower[i+k.length]||''))&&
+      !(/^[a-z]/.test(k)&&i&&/[a-z]/.test(lower[i-1])));
+    let key=at(0);
+    if(!key){if(site)siteClause(s);continue;}
+    let start=key.length;
+    for(let i=start;i<=s.length;i++){
+      const next=i===s.length?null:at(i);
+      if(!next&&i!==s.length)continue;
+      put(key,s.slice(start,i).replace(/^\s*(?:[：:]|是|为)\s*/u,''));
+      if(!next)break;
+      key=next;start=i+key.length;i=start-1;
+    }
+  }
+  return fields.filter(f=>proposed.get(f?.id)).map(f=>({id:f.id,value:proposed.get(f.id)}));
+}
+function listenOnce(Engine,lang,preview,done){
+  let recognition,finished=false,stopping=false,timer;
+  const finish=(error,text='')=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(timer);
+    try{recognition?.abort();}catch{}
+    if(error!=='cancel')done(error,text);
+  };
+  try{
+    recognition=new Engine();
+    recognition.lang=lang;
+    recognition.continuous=false;
+    recognition.interimResults=true;
+    recognition.onresult=e=>{
+      if(finished)return;
+      // Mobile engines often revise an interim hypothesis in place.
+      const parts=Array.from(e.results);
+      const text=parts.map(r=>r[0]?.transcript??'').join(lang==='zh-CN'?'':' ').trim();
+      preview(text);
+      if(text&&parts.every(r=>r.isFinal))finish('',text);
+    };
+    recognition.onerror=e=>finish(e.error||'unavailable');
+    recognition.onend=()=>finish('no-speech');
+    timer=setTimeout(()=>finish('timeout'),30000);
+    recognition.start();
+  }catch{finish('unavailable');}
+  return {
+    cancel:()=>finish('cancel'),
+    stop:()=>{
+      if(finished||stopping)return;
+      stopping=true;
+      clearTimeout(timer);
+      timer=setTimeout(()=>finish('no-speech'),3500);
+      try{recognition.stop();}catch{finish('no-speech');}
+    }
+  };
+}
+function cardSummary(text){
+  if(/不对|不要|不是|别让|不负责|改成|改为|取消|暂缓|待定|说错|还没定|推迟/.test(text))return [];
+  const labels=['位置','问题','数量','负责人','整改期限'];
+  const fields=labels.map(label=>({id:label,label}));
+  const parts=suggestFields(text,fields);
+  return parts.filter(({id,value})=>['位置','负责人','整改期限'].includes(id)
+    &&value.length<=24&&text.includes(value)&&!/[\r\n]/.test(value));
+}
+function cardDate(date){
+  const two=n=>String(n).padStart(2,'0');
+  return date.getFullYear()+'-'+two(date.getMonth()+1)+'-'+two(date.getDate())+' '+two(date.getHours())+':'+two(date.getMinutes());
+}
+function wrapNote(text,width,measure){
+  const lines=[];
+  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+  for(const p of text.trim().split(/\r?\n/)){
+    let line='';
+    const parts=segmenter?Array.from(segmenter.segment(p),s=>s.segment):Array.from(p);
+    for(const char of parts){
+      if(line&&measure(line+char)>width){
+        lines.push(line);line='';
+      }
+      line+=char;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+function fitPhoto(w,h){
+  const ratio=Math.min(1080/w,1420/h);
+  const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
+  return {x:Math.floor((1080-width)/2),width,height};
+}
+function renderCard({text,photo,details,reply,time,example}){
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const ink='#163c35',pale='#e1f18f',safe='#48635d',white='#ffffff';
+  const font=(size,weight=500)=>{ctx.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';};
+  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+  const label=(value,x,y,size,weight,color)=>{
+    font(size,weight);ctx.fillStyle=color;ctx.fillText(value,x,y);
+  };
+  function lines(value,size,width){
+    font(size,600);return wrapNote(value,width,line=>ctx.measureText(line).width);
+  }
+  const fit=photo?fitPhoto(photo.width,photo.height):null;
+  const size=text.length>90?44:52;
+  const raw=lines(text,size,948);
+  if(raw.length>17)throw Error('too-many-lines');
+  const rows=details.map(({id,value})=>({id,lines:lines(value,44,718)}));
+  const gap=size+25;
+  const height=162+(fit?.height||0)+52+raw.length*gap+36+
+    rows.reduce((sum,row)=>sum+row.lines.length*64+32,0)+(reply?132:44);
+  canvas.width=1080;canvas.height=height;
+  ctx.textBaseline='middle';
+  box(0,0,1080,height,white);
+  box(0,0,1080,162,ink);
+  box(54,52,12,58,pale);
+  label(example?'整改提醒 · 示例':'整改提醒',94,81,55,700,white);
+  ctx.textAlign='right';
+  label('制图时间  '+time,1024,83,32,500,'#e0ece5');
+  ctx.textAlign='left';
+  let y=162;
+  if(fit){
+    box(0,y,1080,fit.height,'#e5ebe5');
+    ctx.drawImage(photo,fit.x,y,fit.width,fit.height);
+    y+=fit.height;
+  }
+  y+=52;
+  for(const line of raw){
+    label(line,62,y+gap/2,size,600,ink);y+=gap;
+  }
+  y+=36;
+  for(const row of rows){
+    box(62,y,956,2,'#d9e4de');
+    label(row.id,62,y+48,37,500,safe);
+    for(const line of row.lines){
+      label(line,292,y+48,44,600,row.id==='整改期限'?'#a7421d':ink);
+      y+=64;
+    }
+    y+=32;
+  }
+  if(reply){
+    box(0,y+20,1080,112,pale);
+    label('请整改后在群里回传现场照片',62,y+76,40,600,ink);
+  }
+  return canvas;
+}
+function initCard(){
+  const $=id=>document.getElementById(id);
+  const words=$('words'),pick=$('pick'),image=$('image'),output=$('output');
+  const status=$('status'),error=$('error'),make=$('make');
+  const Engine=globalThis.isSecureContext&&(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition);
+  let photo=null,previewUrl='',outputUrl='',file=null,details=[],busy=false;
+  let speech=null,startText='',interim='',demo=false;
+  const direct='capture' in $('camera')&&matchMedia('(pointer: coarse)').matches;
+  if(direct){
+    pick.classList.add('direct');
+    $('photo-title').textContent='拍张现场照';
+    $('snap').hidden=false;
+  }
+  const advice='点文字框，再点手机键盘上的麦克风。';
+  const dirty=()=>!!(photo||words.value.trim());
+  function guard(e){
+    if(dirty()){e.preventDefault();e.returnValue=true;}
+  }
+  function refresh(){
+    details=cardSummary(words.value);
+    $('tags').hidden=!details.length;
+    $('tag-text').textContent='突出显示：'+details.map(r=>r.value).join(' · ');
+    const count=Array.from(words.value).length;
+    $('count').textContent=count+' / 200';
+    $('count').style.color=count>200?'#ad321c':'';
+    if(count>200)status.textContent='请缩短到 200 字以内。';
+    if(dirty())window.addEventListener('beforeunload',guard);
+    else window.removeEventListener('beforeunload',guard);
+  }
+  words.oninput=()=>{status.textContent=error.textContent='';refresh();};
+  function lock(on){
+    busy=on;
+    for(const id of ['make','pick','snap','replace','remove','retain','example','clear','reply','useTags'])$(id).disabled=on;
+    $('mic').disabled=on&&!speech;words.readOnly=on;
+  }
+  function photoMessage(message=''){
+    $('photo-error').textContent=message;
+    $('retain').hidden=!(message&&photo);
+    if(message)$('photo-error').scrollIntoView({block:'nearest'});
+  }
+  $('retain').onclick=()=>photoMessage();
+  function showPhoto(next,url){
+    photoMessage();
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    previewUrl=url;photo=next;
+    image.hidden=$('photo-tools').hidden=!photo;
+    pick.hidden=!!photo;
+    $('snap').hidden=!direct||!!photo;
+    if(photo)image.src=url;
+    else image.removeAttribute('src');
+    refresh();
+  }
+  function loadImage(url){
+    return new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>reject(Error('image'));
+      img.src=url;
+    });
+  }
+  function encode(canvas){
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('encode')),'image/jpeg',0.93));
+  }
+  pick.onclick=()=>$(direct?'camera':'photo').click();
+  $('snap').onclick=$('replace').onclick=()=>$('photo').click();
+  $('remove').onclick=()=>{error.textContent='';showPhoto(null,'');};
+  $('photo').onchange=$('camera').onchange=async e=>{
+    const chosen=e.target.files[0];e.target.value='';
+    if(!chosen||busy)return;
+    error.textContent='';
+    if(chosen.size>24*1024*1024||!/^image\/(jpeg|png|webp|heic|heif|avif|bmp)$/i.test(chosen.type)){
+      photoMessage('请选 24 MB 以内的照片，建议用 JPG 或 PNG。');return;
+    }
+    lock(true);status.textContent='正在读取照片…';
+    const url=URL.createObjectURL(chosen);
+    try{
+      const img=await loadImage(url);
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>65000000)throw Error('size');
+      const ratio=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+      const thumb=document.createElement('canvas');
+      thumb.width=Math.max(1,Math.round(img.naturalWidth*ratio));
+      thumb.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+      const context=thumb.getContext('2d');
+      context.fillStyle='white';context.fillRect(0,0,thumb.width,thumb.height);
+      context.drawImage(img,0,0,thumb.width,thumb.height);
+      const preview=await encode(thumb);
+      showPhoto(thumb,URL.createObjectURL(preview));
+    }catch{
+      photoMessage('照片无法读取，请换一张 JPG 或 PNG。'+(photo?'目前显示的是原图。':''));
+    }finally{
+      URL.revokeObjectURL(url);lock(false);status.textContent='';
+    }
+  };
+
+  const mic=$('mic'),micLabel=$('mic-label');
+  const idle=Engine?'点一下，说现场情况':'用手机键盘说话';
+  micLabel.textContent=idle;
+  function endSpeech(note,transcript=''){
+    speech=null;lock(false);
+    mic.classList.remove('listening');micLabel.textContent=idle;
+    $('cancel').hidden=true;
+    words.value=startText+(transcript&&startText&&!/[。！？\s]$/.test(startText)?'，':'')+transcript;
+    status.textContent=note;refresh();
+  }
+  function interrupt(){
+    if(!speech)return;
+    speech.cancel();
+    endSpeech('已停止收音，请核对。',interim);
+  }
+  $('cancel').onclick=()=>{speech?.cancel();endSpeech('这次没有写入。');};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
+  window.addEventListener('pagehide',interrupt);
+  mic.onclick=()=>{
+    if(speech){
+      mic.disabled=true;micLabel.textContent='正在整理…';speech.stop();return;
+    }
+    if(!Engine){words.focus();status.textContent=advice;return;}
+    startText=words.value;interim='';
+    error.textContent='';
+    mic.classList.add('listening');micLabel.textContent='说完了，点这里';
+    $('cancel').hidden=false;status.textContent='正在听…';
+    const run=listenOnce(Engine,'zh-CN',value=>{
+      interim=value;words.value=startText+(startText?' ':'')+value;
+    },(problem,final)=>{
+      if(problem)endSpeech(interim?'只听到一部分，请核对。':'语音不可用。'+advice,interim);
+      else endSpeech('听到这些，点文字可以修改。',final);
+    });
+    // start() can fail synchronously on browsers with the API disabled.
+    if(!$('cancel').hidden){speech=run;lock(true);}
+  };
+
+  function release(){
+    output.removeAttribute('src');
+    if(outputUrl)URL.revokeObjectURL(outputUrl);
+    outputUrl='';file=null;
+  }
+  function toForm(){
+    release();error.textContent='';
+    $('edit').hidden=$('result').hidden=true;
+    $('form').hidden=$('example').hidden=false;
+    window.scrollTo(0,0);
+  }
+  function clear(){
+    if(dirty()&&!confirm('清空这次的照片和文字？'))return;
+    words.value='';$('useTags').checked=$('reply').checked=true;
+    error.textContent=status.textContent='';showPhoto(null,'');toForm();
+  }
+  $('clear').onclick=clear;$('edit').onclick=toForm;
+  $('retry').onclick=()=>{if(demo)toForm();else clear();};
+  async function build(example){
+    if(busy)return;
+    if(!example&&!$('retain').hidden){
+      $('photo-error').textContent='换照片失败。请选择保留、移除或重新选照片。';
+      $('retain').focus();return;
+    }
+    const text=example?'三号楼二层，临边护栏松了两处，让木工班明天下午五点前修好。':words.value.trim();
+    error.textContent='';
+    if(!text||Array.from(text).length>200){
+      status.textContent=text?'请缩短到 200 字以内。':'请说一句或写下现场情况。';words.focus();return;
+    }
+    lock(true);
+    try{
+      let picture=photo;
+      if(example){
+        const art=new XMLSerializer().serializeToString($('art'));
+        picture=await loadImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art));
+      }
+      const now=new Date(),time=cardDate(now);
+      const canvas=renderCard({text,photo:picture,details:example||$('useTags').checked?cardSummary(text):[],
+        time,reply:example||$('reply').checked,example});
+      const blob=await encode(canvas);
+      release();demo=example;
+      const name=(demo?'示例-':'')+'整改提醒-'+time.replace(/[- :]/g,'')+String(now.getSeconds()).padStart(2,'0')+'-'+String(now.getMilliseconds()).padStart(3,'0')+'.jpg';
+      file=new File([blob],name,{type:blob.type});
+      outputUrl=URL.createObjectURL(blob);
+      output.src=outputUrl;output.alt=(demo?'示例':'')+'整改提醒，'+text;
+      $('edit').textContent=demo?'‹ 返回':'‹ 返回修改';
+      $('result-title').textContent=demo?'示例效果':'核对后再发群';
+      $('retry').textContent=demo?(dirty()?'返回我的记录':'我也做一张'):'再做一张';
+      $('caption').textContent=demo?'示例使用插图。你的照片会放在同一位置。':'核对照片和文字，确认没有敏感信息再转发。';
+      $('share').hidden=true;
+      try{$('share').hidden=!(navigator.share&&navigator.canShare?.({files:[file]}));}catch{}
+      $('edit').hidden=$('result').hidden=false;
+      $('form').hidden=$('example').hidden=true;
+      $('result-title').focus();window.scrollTo(0,0);
+    }catch(e){
+      error.textContent=e.message==='too-many-lines'?'段落太多，请减少换行再生成。':'图片生成失败，请尝试换张照片或换浏览器。';
+    }finally{lock(false);}
+  }
+  make.onclick=()=>build(false);
+  $('example').onclick=()=>build(true);
+  $('save').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=outputUrl;link.download=file.name;
+    document.body.append(link);link.click();link.remove();
+    $('caption').textContent='若没有下载，请长按图片保存，或在系统浏览器打开。';
+  };
+  $('share').onclick=async()=>{
+    try{await navigator.share({files:[file]});}
+    catch(e){if(e.name!=='AbortError')$('caption').textContent='分享不可用，请先保存图片。';}
+  };
+  refresh();
+}
+initCard();
+</script>
+</body></html>
