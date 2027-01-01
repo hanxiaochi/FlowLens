@@ -7,24 +7,32 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {applicationDemo} from '../src/apps-demo.mjs';
 
-// Runs only on an isolated Docker host with ports 80 and 443 available.
+// On hosted runners, publish only the TLS listener on an ephemeral loopback port.
+const ci = process.env.GITHUB_ACTIONS === 'true';
 const project = 'flowlens-compose-' + randomUUID();
 const password = randomUUID();
 const environment = {...process.env, FLOWLENS_DOMAIN: 'localhost', FLOWLENS_ADMIN_PASSWORD: password};
 const directory = await mkdtemp(join(tmpdir(), 'flowlens-compose-'));
 const override = join(directory, 'restore.yaml');
+const bindings = join(directory, 'bindings.yaml');
+if (ci) await writeFile(bindings, `services:
+  gateway:
+    ports: !override
+      - target: 443
+        host_ip: 127.0.0.1
+`);
 const docker = args => execFileSync('docker', args, {
   encoding: 'utf8', timeout: 240000, env: environment, stdio: ['ignore', 'pipe', 'pipe']
 });
-const compose = args => docker(['compose', '-p', project, '-f', 'compose.team.yaml', ...args]);
-let ca;
+const compose = args => docker(['compose', '-p', project, '-f', 'compose.team.yaml', ...(ci ? ['-f', bindings] : []), ...args]);
+let ca, port = 443;
 function request(path, data, cookie, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const payload = data === undefined ? undefined : JSON.stringify(data);
     const req = https.request({
-      hostname: 'localhost', port: 443, path, ca, method: payload ? 'POST' : 'GET',
+      hostname: ci ? '127.0.0.1' : 'localhost', servername: 'localhost', port, path, ca, method: payload ? 'POST' : 'GET',
       headers: {
-        'Content-Type': 'application/json', 'X-FlowLens-Request': '1',
+        Host: 'localhost', 'Content-Type': 'application/json', 'X-FlowLens-Request': '1',
         Origin: 'https://localhost', ...(cookie ? {Cookie: cookie} : {}), ...extraHeaders
       }, timeout: 5000
     }, response => {
@@ -53,6 +61,11 @@ try {
   compose(['build']);
   compose(['run', '--rm', '-e', 'FLOWLENS_ADMIN_PASSWORD', 'app', 'node', 'scripts/team-admin.mjs', 'init']);
   compose(['up', '-d', '--wait', '--wait-timeout', '120']);
+  if (ci) {
+    const address = compose(['port', 'gateway', '443']).trim();
+    assert.match(address, /^127\.0\.0\.1:\d+$/);
+    port = Number(address.split(':')[1]);
+  }
   const app = compose(['ps', '-q', 'app']).trim();
   assert.equal(docker(['inspect', '--format', '{{.Config.User}}', app]).trim(), 'node');
   assert.equal(docker(['inspect', '--format', '{{.State.Health.Status}}', app]).trim(), 'healthy');
@@ -89,6 +102,7 @@ try {
 } finally {
   try { compose(['down', '--volumes', '--remove-orphans', '--rmi', 'local']); }
   catch { console.error('Cleanup failed for isolated Compose project ' + project); process.exitCode = 1; }
+  if (ci) await rm(bindings, {force: true});
   await rm(override, {force: true});
   await rmdir(directory);
 }
