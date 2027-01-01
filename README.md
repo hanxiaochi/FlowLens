@@ -12,6 +12,8 @@
   <a href="README.en.md">English</a>
 </p>
 
+**想把现场问题发到工作群？** 打开[整改随手拍](https://hanxiaochi.github.io/FlowLens/card.html)，选一张照片，说一句哪里要改，核对后存成一张图。不用注册，点「看个例子」就能预览。
+
 **现场腾不出手打字？** [试试口述整改记录](https://hanxiaochi.github.io/FlowLens/word.html?example=site)。说一句“三号楼二层，护栏松了两处，张师傅负责，明天整改”，核对五格后复制消息发给同事。不用麦克风也能点样例试填。浏览器或输入法可能联网识别语音，请避开敏感信息。
 
 **只想把 Word 表格发给别人填？** [打开一页表](https://hanxiaochi.github.io/FlowLens/word.html) · [直接试填设备借用单](https://hanxiaochi.github.io/FlowLens/word.html?example=1)

@@ -12,6 +12,8 @@
   <a href="README.md">简体中文</a>
 </p>
 
+**Need a picture for the crew chat?** [Try the Chinese site card](https://hanxiaochi.github.io/FlowLens/card.html). Add a photo and a short note, check the details, then save a JPEG. The page processes photos locally. Speech recognition may use your browser’s online service.
+
 **On site?** [Try a voice report](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=site). Say the field names and values, check the suggestions and copy a message for your crew. You can also try the example without a microphone. Your browser or keyboard may process speech online. Avoid sensitive details.
 
 **Just need a fillable file?** [Word to offline form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en) · [Try an equipment loan form](https://hanxiaochi.github.io/FlowLens/word.html?lang=en&example=1)

@@ -1,3 +1,6 @@
+import {initCard,renderCard,fitPhoto,wrapNote,cardDate,cardSummary} from '../src/card.mjs';
+import {suggestFields} from '../src/word-dictation.mjs';
+import {listenOnce} from '../src/word-voice.mjs';
 import {browserAssets} from '../src/browser-assets.mjs';
 import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
@@ -13,6 +16,10 @@ const files = new Map([
   ['docs/examples/office-procurement.json','docs/examples/office-procurement.json']
 ]);
 const write=async(name,text)=>{await mkdir(dirname(resolve(out,name)),{recursive:true});await writeFile(resolve(out,name),text);};
+// Embed only the functions needed by the pocket card. The same file runs from disk.
+const card=await readFile(resolve(root,'src/card.html'),'utf8');
+const helpers=[suggestFields,listenOnce,cardSummary,cardDate,wrapNote,fitPhoto,renderCard,initCard].map(f=>f.toString()).join('\n');
+await write('card.html',card.replace('<!-- card-script -->',()=>'<script>\n'+helpers+'\ninitCard();\n</script>'));
 for (const [name,source] of files) {
   let text = await readFile(resolve(root,source),'utf8');
   // The public distribution is flat and may be hosted under a project subpath.

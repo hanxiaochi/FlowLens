@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6ee">
+<meta name="referrer" content="no-referrer">
+<title>整改随手拍 · 一张图发到工作群</title>
+<meta name="description" content="拍张现场照片，说说哪里要改，做成一张带位置、负责人和期限的图片。免注册，照片在本机处理。">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#173c35;--green:#104b3f;--lime:#e0f68a;--soft:#e7eee4;--muted:#4a645e;font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f5f6ee}
+body{margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));max-width:584px}
+button,textarea,input{font:inherit;color:inherit}
+button{border:0;background:transparent;min-height:46px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:16px;cursor:pointer;touch-action:manipulation;font-weight:650}
+button:disabled{cursor:default;opacity:.54}
+button:not(:disabled):active{transform:scale(.98)}
+:focus-visible{outline:3px solid #df702c;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:23px;letter-spacing:-.6px}
+h2{font-size:20px}
+header,.row,.brand,.bar,.controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:0 0 12px}
+#example,#edit{font-size:15px;padding-inline:8px;gap:4px}
+.brand>svg{height:38px;width:38px}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scene{position:relative;border-radius:22px;background:#e4ece6;overflow:hidden}
+#pick{display:flex;position:relative;width:100%;height:clamp(152px,24vh,214px);justify-content:flex-start;text-align:left;isolation:isolate;color:var(--ink);padding:0 clamp(18px,5vw,28px)}
+#art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#snap{position:absolute;left:clamp(16px,5vw,28px);bottom:9px;background:#fff;border-radius:24px;font-size:15px;padding:6px 14px}
+#pick.direct{align-items:flex-start;padding-top:clamp(12px,2vh,25px)}
+#pick.direct .camera{margin:0 0 6px}
+#pick.direct small{display:none}
+#pick:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(96deg,#e2f0df 2%,#e2f0dfee 25%,#e2f0dfb8 44%,transparent 74%)}
+.camera{background:#fff;border-radius:17px;width:49px;height:45px;display:grid;place-items:center;margin-bottom:10px;box-shadow:0 3px 9px #214e4020}
+.camera svg{width:27px;height:27px}
+b{display:block;font-size:19px}
+small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+#image{display:block;width:100%;max-height:34vh;object-fit:contain;background:#172d28}
+#photo-tools{background:white;padding:2px 10px}
+#remove{color:#9e3d24}
+.input{margin-top:12px;background:white;border-radius:22px;padding:14px;box-shadow:0 3px 12px #21362b06}
+.main{width:100%;background:var(--green);color:white;min-height:58px;font-size:19px}
+#mic{background:var(--lime);color:var(--ink);width:100%;min-height:62px;font-size:19px}
+#mic.listening{background:#ffdbca;color:#8c2811}
+#cancel{margin-left:6px}
+#words{border:0;resize:vertical;background:#f6f8f4;display:block;min-height:108px;width:100%;padding:12px;margin:12px 0 0;border-radius:13px;font-size:17px;line-height:1.6}
+#words::placeholder{color:#687d73}
+#count{font-size:13px;white-space:nowrap}
+.bar{padding:6px 4px 0;align-items:baseline}
+#status,#error,#photo-error{color:#903a1b;font-size:15px}
+#result-title:focus{outline:none}
+#photo-error:not(:empty){padding:8px 4px}
+#retain{color:#165e4b;background:#dce6db}
+#error:not(:empty){padding:10px 5px}
+#status:empty{opacity:0}
+.check{display:flex;gap:8px;align-items:center;min-height:50px;padding:4px 6px;cursor:pointer;font-size:15px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);margin:0;flex-shrink:0}
+#tags{border-bottom:1px solid #d9e2d5;padding-top:5px}
+#tag-text{overflow-wrap:anywhere}
+#clear{font-size:14px;color:var(--muted);font-weight:500}
+footer{text-align:center;padding:12px 6px;font-size:13px;color:var(--muted)}
+footer p{margin-top:4px}
+#output{display:block;width:100%;height:auto;box-shadow:0 2px 10px #19362c14;border-radius:17px;-webkit-touch-callout:default}
+#result .row{padding:0 0 10px}
+#caption{padding:12px 2px;text-align:center;font-size:15px}
+.controls{position:sticky;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#f5f6ee}
+.controls button{flex:1;min-height:52px}
+#save{background:var(--lime);font-size:18px}
+#share{background:var(--green);color:white}
+#retry{display:block;width:100%;text-align:center}
+@media(min-width:768px){body{padding-top:clamp(18px,5vh,64px)}.input{padding:19px}header{margin-bottom:19px}}
+@media(max-width:359px){body{padding-inline:10px}h1{font-size:20px}.brand>svg{width:33px}#mic{font-size:17px}.check{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="13" fill="#104b3f"/>
+    <path d="M8 25v-3a12 12 0 0 1 24 0v3" fill="#e0f68a"/>
+    <path d="M16 18 15 9h10l-1 9M8 24h24" stroke="#104b3f" stroke-width="2" stroke-linejoin="round" fill="#e0f68a"/>
+    <rect x="6" y="25" width="28" height="4" rx="2" fill="#e0f68a"/>
+  </svg><h1>整改随手拍</h1></div>
+  <button id="example">看个例子<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button id="edit" hidden>‹ 返回修改</button>
+</header>
+<main>
+<section id="form" aria-label="制作整改图">
+  <input type="file" id="photo" accept="image/*" hidden>
+  <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+  <div class="scene">
+    <button id="pick">
+      <svg id="art" xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9dfd4"/><stop offset="1" stop-color="#f0f2d6"/></linearGradient>
+          <pattern id="floors" width="74" height="65" patternUnits="userSpaceOnUse"><rect width="74" height="65" fill="#529182"/><path d="M0 0h74v15H0zM5 0h10v65H5z" fill="#8fbaa2"/><path d="M15 15h59v7H15" fill="#346d64"/></pattern>
+          <pattern id="rail" width="74" height="23" patternUnits="userSpaceOnUse"><rect width="74" height="23" fill="#fff4dc"/><path d="M0 0h37v23H0z" fill="#eb7440"/></pattern>
+        </defs>
+        <rect width="960" height="480" fill="url(#sky)"/>
+        <circle cx="727" cy="178" r="111" fill="#ffedaf"/>
+        <path fill="#eff6e7" d="M306 131a37 37 0 0 1 48-30 48 48 0 0 1 94 6 29 29 0 0 1 37 24zM788 77q12-27 32-18 20-49 66-4 23-4 37 22z"/>
+        <path fill="#9ec4b2" d="M0 292h201v-58h87v66h26V202h107v67h80v40h36V179h69v141h108v-52h100v160H0"/>
+        <g stroke="#508577" fill="none" stroke-linecap="round"><path d="M528 308V68h26v240M410 86h372v17H410zM528 114l26 25-26 26 26 26-26 26 26 26M535 85V32h12v53M427 85l114-52 184 52" stroke-width="6"/><path d="M687 104v86q0 17 10 9" stroke-width="4"/></g>
+        <path fill="#508577" d="M411 104h57v19h-57zm130 0h54v34h-54z"/>
+        <path fill="url(#floors)" d="M760 390V130h200v260zM67 438V195h157v243"/>
+        <path stroke="#386c60" stroke-width="4" d="M771 130v-25m7 25v-25m69 25v-25m7 25v-25m69 25v-25m7 25v-25"/>
+        <path fill="#38685e" d="m0 364 960-21v137H0z"/>
+        <path fill="#a0b6a8" d="m0 366 960-10v124H0z"/>
+        <path fill="#bed0ba" d="m211 405 749-32v107H0z"/>
+        <path fill="url(#rail)" d="M0 242h582v19H0zm0 73h582v18H0zM858 242h102v19H858zm0 73h102v18H858z"/>
+        <g transform="rotate(13 595 273)" fill="url(#rail)"><path d="M591 254h265v20H591zm0 60h248v19H591z"/></g>
+        <path stroke="#24534e" stroke-width="19" stroke-linecap="round" d="M145 234v153m225-153v153m212-153v153m278-153v153"/>
+        <g fill="#eb7440"><path d="M627 425h72l-26-111h-19zM738 452h86l-33-139h-19z"/><path d="M613 423h100v14H613zm111 25h115v16H724z" fill="#1a4944"/><path d="m641 367 44 0 5 22h-54zm113 18h54l6 27h-66z" fill="#fff5d6"/></g>
+      </svg>
+      <span><span class="camera"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <b id="photo-title">拍照或选照片</b><small>没照片也能用</small></span>
+    </button>
+    <button id="snap" hidden>从相册选择</button>
+    <img id="image" hidden alt="选中的现场照片">
+    <div id="photo-tools" class="row" hidden><button id="replace">换一张</button><button id="remove">移除照片</button></div>
+  </div>
+  <p role="alert" id="photo-error"></p>
+  <button id="retain" hidden>继续用原来的照片</button>
+  <div class="input">
+    <div class="row"><button id="mic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg><span id="mic-label">点一下，说现场情况</span></button><button id="cancel" hidden>取消</button></div>
+    <textarea id="words" rows="3" aria-label="现场情况" placeholder="比如：三号楼二层，临边护栏松了两处，让木工班明天下午五点前修好。"></textarea>
+    <div class="bar"><span id="status" role="status"></span><span id="count">0 / 200</span></div>
+    <label class="check" id="tags" hidden><input type="checkbox" id="useTags" checked><span id="tag-text"></span></label>
+  </div>
+  <div class="row"><label class="check"><input id="reply" type="checkbox" checked>提醒对方整改后回传照片</label><button id="clear">清空</button></div>
+  <button id="make" class="main">生成整改图<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <footer>照片和文字在本机合成，不上传到本站。<p>浏览器或输入法可能联网识别语音，请避开敏感信息。</p></footer>
+</section>
+<section id="result" hidden>
+  <div class="row"><h2 id="result-title" tabindex="-1">核对后再发群</h2><small id="hint">长按图片也能保存</small></div>
+  <img id="output" alt="生成的整改图">
+  <p id="caption"></p>
+  <div class="controls"><button id="save">保存图片</button><button id="share" hidden>分享图片</button></div>
+  <button id="retry">再做一张</button>
+</section>
+<p role="alert" id="error"></p>
+<noscript>请在支持 JavaScript 的浏览器打开。</noscript>
+</main>
+<!-- card-script -->
+</body></html>
